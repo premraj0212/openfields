@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import base64
 import io
-import secrets
 import zipfile
 from collections.abc import Callable
 from contextlib import asynccontextmanager
@@ -14,12 +12,12 @@ from typing import Annotated, Any
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from docloop import __version__
-from docloop.api import public
+from docloop.api import public, session
 from docloop.db import NotFound, Store
 from docloop.engines import llm as engines
 from docloop.engines.llm.base import LLM
@@ -115,21 +113,24 @@ def create_app(
         title="DocLoop", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.store, app.state.worker, app.state.settings = store, worker, settings
+    app.state.sessions = sessions = session.Sessions(settings.password)
 
     @app.middleware("http")
     async def only_our_own_pages(request: Request, call_next):
         """Stop other websites open in the same browser from reaching this local server."""
+        path = request.scope["path"]  # request.url is built from a header the caller controls
         host = request.headers.get("host", "").rsplit(":", 1)
         name = host[0] if len(host) == 2 and host[1].isdigit() else request.headers.get("host", "")
         if settings.password:  # reachable by any name on the network, so ask who is calling
-            if not request.url.path.startswith("/v1/") and not _knows(request, settings.password):
-                headers = {"WWW-Authenticate": 'Basic realm="DocLoop"'}
-                return JSONResponse({"detail": "Password required"}, 401, headers)
+            if not session.open_to_all(path) and not sessions.knows(request):
+                if not path.startswith("/api/") and request.method == "GET":
+                    return RedirectResponse("/", 303)
+                return JSONResponse({"detail": "Sign in first"}, 401)
         elif name not in settings.hosts:
             return JSONResponse({"detail": "Unknown host"}, 400)
         # Browsers cannot add this header across sites without permission we never give.
         changes = request.method not in ("GET", "HEAD", "OPTIONS")
-        if request.url.path.startswith("/api/") and changes and "x-docloop" not in request.headers:
+        if path.startswith("/api/") and changes and "x-docloop" not in request.headers:
             return JSONResponse({"detail": "Missing X-DocLoop header"}, 403)
         response = await call_next(request)
         response.headers["X-Frame-Options"] = "DENY"
@@ -140,6 +141,7 @@ def create_app(
     async def not_found(*_):
         return JSONResponse({"detail": "Not found"}, 404)
 
+    app.include_router(session.router, include_in_schema=False)
     app.include_router(public.router)
 
     @app.get("/api/models")
@@ -316,15 +318,6 @@ def create_app(
     if static.is_dir():  # built from web/
         app.mount("/", StaticFiles(directory=static, html=True))
     return app
-
-
-def _knows(request: Request, password: str) -> bool:
-    scheme, _, value = request.headers.get("authorization", "").partition(" ")
-    try:
-        given = base64.b64decode(value).decode().partition(":")[2] if scheme == "Basic" else ""
-    except ValueError:
-        return False
-    return secrets.compare_digest(given.encode(), password.encode())
 
 
 def _version(v: dict[str, Any]) -> dict[str, Any]:

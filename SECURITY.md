@@ -6,6 +6,8 @@ What DocLoop does to protect documents:
 
 - It listens on your computer only, unless you set a password and choose to share it.
 - Documents go to the model server you configure and nowhere else. There is no telemetry.
+- With a password set, nothing but the sign-in page opens without it. Sessions end after a week, when
+  you sign out, or when DocLoop restarts. After 10 wrong passwords in a minute, sign-in pauses.
 - It checks where requests come from, so other websites open in your browser cannot use it.
 - API keys are stored as hashes and work for one project only.
 - Files sent to the API are deleted once processed. Results are removed after 24 hours.

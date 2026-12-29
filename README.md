@@ -76,6 +76,14 @@ other corrected receipts as examples, right values went from **160 to 184 of 240
 36), subtotals (22 to 29) and complete item lists (5 to 12) improved most. Totals got slightly worse
 (34 to 32).
 
+**They do not always help.** In a smaller trial on 12 other receipts, examples lowered the score from
+63 to 55 of 72. Part of that comes from how those receipts were approved: only item lists and one
+total had been corrected, so the other fields were compared with the model's own first answers. So:
+
+- Check every field before you approve a document. An approved mistake becomes an example too.
+- Compare both columns on the Accuracy page before you publish. If examples do not help, untick
+  the "Learn from" box and publish without them.
+
 Read these numbers with care:
 
 - The invoices are **synthetic**, made by [our own script](benchmarks/make_invoices.py). Real ones are
@@ -99,7 +107,7 @@ PDF or photo -> text and positions -> small LLM -> checks -> review -> API
   code, which also finds each value on the page and checks that the sums agree.
 - **No invented confidence scores.** A value is flagged for a stated reason, never "87% sure".
 - **Corrections become examples.** The approved documents most like the new one go into the prompt.
-  Nothing is trained, so it helps from the first correction.
+  Nothing is trained, so it can help from the first correction.
 
 It runs as one process with one SQLite file. OCR is PP-OCR through
 [RapidOCR](https://github.com/RapidAI/RapidOCR). Models come from Ollama or any OpenAI-compatible
@@ -144,7 +152,7 @@ docker compose up -d --build
 docker compose exec ollama ollama pull qwen3.5:4b
 ```
 
-Open `http://localhost:8000` and sign in with that password and any user name. Give Docker at least
+Open `http://localhost:8000` and sign in with that password. Give Docker at least
 8 GB of memory. The model runs on the processor here: on the Mac above, invoices took 13 to 16 seconds
 each. To use an Ollama outside Docker, with your graphics card, add
 `DOCLOOP_OLLAMA_URL=http://host.docker.internal:11434` to `.env` and start only the `docloop` service.

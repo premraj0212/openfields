@@ -149,8 +149,6 @@ def test_password_protects_the_ui_but_not_keyed_calls(tmp_path, llm):  # noqa: F
     )
     c = TestClient(app, base_url="http://box.lan:8000")
     assert c.get("/api/projects").status_code == 401
-    assert c.get("/api/projects", auth=("admin", "wrong")).status_code == 401
-    assert c.get("/api/projects", auth=("admin", "hunter22")).status_code == 200
     assert c.get("/v1/jobs/x").json()["detail"] == "Invalid API key"
 
 

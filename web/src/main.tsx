@@ -11,6 +11,7 @@ import { Fields } from "./views/Fields";
 import { Home } from "./views/Home";
 import { Publish } from "./views/Publish";
 import { Review } from "./views/Review";
+import { Gate, SignOut } from "./views/SignIn";
 
 const TABS = [["documents", "Documents", Files], ["fields", "Fields", ListChecks], ["accuracy", "Accuracy", Target], ["publish", "Publish", Rocket]] as const;
 
@@ -33,7 +34,8 @@ function App() {
               <Icon size={18} aria-hidden className="max-sm:hidden" />{name}</a>
           ))}
         </nav>
-        {project && <p className="hidden lg:block mt-auto px-2 text-sm text-soft">Reads with <span className="text-ink break-all">{project.model.replace(/^\w+\//, "")}</span>, on your own machines</p>}
+        <SignOut className="max-lg:hidden mt-auto" />
+        {project && <p className="hidden lg:block mt-4 [&:nth-child(4)]:mt-auto px-2 text-sm text-soft">Reads with <span className="text-ink break-all">{project.model.replace(/^\w+\//, "")}</span>, on your own machines</p>}
       </header>
       <main className="flex-1 min-w-0">
         {error && <p className="p-8">{error === "Not found" ? "This project does not exist." : error} <a className="link" href="#/">See all projects</a></p>}
@@ -46,4 +48,4 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode><Gate><App /></Gate></StrictMode>);

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api, type FieldDef, label, type Models, type Project } from "../api";
 import { go, useAction, useLoad } from "../hooks";
 import { Logo, ModelPicker, Problem } from "../ui";
+import { SignOut } from "./SignIn";
 
 const PREFERRED = ["ollama/qwen3.5:4b", "ollama/qwen3.5:2b"];
 const ICONS: Record<string, typeof FileText> = { invoice: FileText, receipt: ReceiptText, own: PenLine };
@@ -32,7 +33,7 @@ export function Home() {
 
   return (
     <div className="min-h-dvh">
-      <header className="bg-panel border-b border-line px-4 sm:px-8 py-3.5"><Logo /></header>
+      <header className="bg-panel border-b border-line px-4 sm:px-8 py-3 flex items-center justify-between min-h-16"><Logo /><SignOut /></header>
       <main className={`mx-auto px-4 sm:px-8 py-8 md:py-12 grid gap-10 ${some ? "max-w-7xl lg:grid-cols-[minmax(0,1fr)_23rem]" : "max-w-5xl lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-16 lg:items-center"}`}>
         <section className="min-w-0">
           {some ? <h1 className="text-2xl mb-5">Projects</h1> : <>

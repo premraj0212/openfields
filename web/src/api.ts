@@ -17,6 +17,9 @@ export type Version = { number: number; active: boolean; created: string; model:
 export type Key = { id: string; name: string; hint: string; created: string; last_used: string | null };
 export type Models = { models: { id: string }[]; problems: string[] };
 
+/** Sent to the window when the server no longer knows us. */
+export const SIGNED_OUT = "docloop:signed-out";
+
 export async function api<T = void>(path: string, method = "GET", body?: unknown): Promise<T> {
   const form = body instanceof FormData;
   const r = await fetch(`/api${path}`, {
@@ -25,6 +28,7 @@ export async function api<T = void>(path: string, method = "GET", body?: unknown
     body: form ? body : body ? JSON.stringify(body) : undefined,
   }).catch(() => { throw new Error("DocLoop is not answering. Check that it is still running."); });
   if (!r.ok) {
+    if (r.status === 401 && path !== "/session") dispatchEvent(new Event(SIGNED_OUT));
     const detail = (await r.json().catch(() => null))?.detail;
     const first = Array.isArray(detail) ? `${detail[0].loc?.slice(1).join(" ")}: ${detail[0].msg}` : detail;
     throw new Error(first || `Something went wrong (${r.status})`);
