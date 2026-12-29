@@ -353,7 +353,9 @@ def _summary(d: dict[str, Any]) -> dict[str, Any]:
     fields = (d["result"] or {}).get("fields", {})
     flagged = sum(bool(f["reasons"]) for f in fields.values())
     keep = ("id", "filename", "status", "error", "created", "approved")
-    return {**{k: d[k] for k in keep}, "flagged": flagged}
+    data = (d["result"] or {}).get("data") or {}
+    values = {k: v for k, v in data.items() if not isinstance(v, list)}  # tables stay in the detail
+    return {**{k: d[k] for k in keep}, "flagged": flagged, "values": values}
 
 
 def _detail(d: dict[str, Any]) -> dict[str, Any]:

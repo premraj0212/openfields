@@ -154,3 +154,11 @@ def test_a_document_that_keeps_crashing_the_server_is_given_up_on(tmp_path):
         assert store.take_next()["id"] == d
         store.requeue_interrupted()
     assert store.take_next() is None and "crashes" in store.document(d)["error"]
+
+
+def test_the_document_list_shows_values_but_not_tables(client, tmp_path):
+    p = project(client)
+    d = wait(client, upload(client, p["slug"], pdf(tmp_path / "a.pdf", 1)))
+    row = client.get(f"/api/projects/{p['slug']}/documents").json()[0]
+    assert row["values"]["total"] == d["data"]["total"]
+    assert not any(isinstance(v, list) for v in row["values"].values()) and "lines" not in row

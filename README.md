@@ -31,7 +31,7 @@ Your browser opens at `http://localhost:8000`. Create an invoice project and dro
 |---|---|
 | **Load** | Drop in PDFs, scans or photos. Start from the invoice or receipt template, or define your own fields. |
 | **Predict** | DocLoop uses the text inside the PDF when it can be trusted and OCR when it cannot. The model fills in your fields. |
-| **Refine** | Click a value and its source lights up on the page. Values that are not on the page, or do not add up, are marked with the reason. |
+| **Refine** | Every value is highlighted on the page in the colour of its field. Click one to edit it there, or click any text to use it. Values that are not on the page, or do not add up, come first, with the reason. |
 | **Measure** | See accuracy per field on documents you approved, with and without your corrections as examples. |
 | **Publish** | Freeze a version, create a key, call the endpoint. Later edits do not change what your software gets. |
 | **Train elsewhere** | Export approved documents as chat-format training data. Serve the tuned model from any OpenAI-compatible server and select it in DocLoop. |
@@ -53,6 +53,10 @@ curl -F file=@invoice.pdf -H "Authorization: Bearer YOUR_KEY" \
 
 The reply is shortened here. `review` lists each doubtful field with the reason, so your software can
 send only those to a person.
+
+| Your documents at a glance | Checking one |
+|---|---|
+| ![Table of documents with status and extracted values](docs/images/documents.png) | ![An invoice with each value highlighted in its field's colour](docs/images/review.png) |
 
 ## How well does it work?
 

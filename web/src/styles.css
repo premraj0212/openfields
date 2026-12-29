@@ -1,55 +1,66 @@
 @import "tailwindcss";
-@import "@fontsource-variable/atkinson-hyperlegible-next";
-@import "@fontsource-variable/atkinson-hyperlegible-mono";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
 
-/* Paper on a desk. Blue is the pen, yellow marks a source, pink marks something to check. */
+/* A dark workspace, so the only bright things are the page and the colour of each field.
+   One field has one colour everywhere: its label, its value, and its highlight on the page. */
 @theme {
-  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
-  --color-desk: #cfdbd8;
-  --color-desk-deep: #b4c5c1;
-  --color-paper: #ffffff;
-  --color-sheet: #eff4f2;
-  --color-ink: #16224f;
-  --color-pen: #2540c4;
-  --color-soft: #51607a;
-  --color-marker: #ffe14d;
-  --color-check: #ff8fbe;
-  --color-check-ink: #8a1149;
-  --color-done: #17694a;
+  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-ground: #141d33;
+  --color-panel: #1c2743;
+  --color-raised: #273455;
+  --color-line: #35446c;
+  --color-ink: #eef2fb;
+  --color-soft: #a9b6d3;
+  --color-act: #3b6ff2;
+  --color-act-up: #5583f7;
+  --color-link: #8fb3ff;
+  --color-check: #ff6f91;
+  --color-check-soft: #4a2340;
+  --color-done: #56d39b;
+  --color-done-soft: #1a4040;
+  --color-wait: #f3bd4f;
 }
 
 @layer base {
-  body { @apply bg-desk text-ink font-sans antialiased; font-size: 16px; line-height: 1.45; }
-  h1, h2 { @apply font-bold; letter-spacing: -0.015em; }
-  :focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; }
-  button { cursor: pointer; }
+  :root { color-scheme: dark; }
+  body { @apply bg-ground text-ink font-sans antialiased; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { @apply font-semibold; letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+  button, summary { cursor: pointer; }
   button:disabled { cursor: default; }
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 font-semibold rounded-md border-2 border-ink bg-paper whitespace-nowrap; }
-  .btn:hover:not(:disabled) { @apply bg-sheet; }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 font-medium rounded-md border border-line bg-raised whitespace-nowrap; }
+  .btn:hover:not(:disabled) { @apply border-soft; }
   .btn:disabled { @apply opacity-45; }
-  .btn-main { @apply bg-pen border-pen text-white; }
-  .btn-main:hover:not(:disabled) { background: #1b319c; }
-  .btn-quiet { @apply text-pen font-semibold underline underline-offset-3 decoration-1; }
-  .btn-quiet:hover { @apply decoration-2; }
-  .input { @apply w-full bg-paper border border-soft/60 rounded-sm px-3 py-2; }
-  .input:focus { @apply border-pen; }
-  .sheet { @apply bg-paper; }
-  .field { @apply relative block w-full bg-transparent border-0 border-b border-soft/40 py-1 text-lg; }
-  .field:focus { @apply border-pen outline-none; box-shadow: 0 1px 0 var(--color-pen); }
-  .table th { @apply text-left font-semibold text-soft pb-2 pr-4; }
-  .table td { @apply border-t border-desk py-2.5 pr-4 align-top; }
+  .btn-main { @apply bg-act border-act text-white; }
+  .btn-main:hover:not(:disabled) { @apply bg-act-up border-act-up; }
+  .btn-icon { @apply inline-flex items-center justify-center size-8 rounded-md text-soft shrink-0; }
+  .btn-icon:hover:not(:disabled) { @apply bg-raised text-ink; }
+  .btn-icon:disabled { @apply opacity-35; }
+  .link { @apply text-link underline-offset-3; }
+  .link:hover { @apply underline; }
+  .input { @apply w-full bg-ground border border-line rounded-md px-3 py-2; }
+  .input::placeholder, .cell::placeholder { @apply text-soft/70; }
+  .input:focus { @apply border-link outline-none; }
+  .cell { @apply block w-full bg-transparent rounded px-1.5 py-1 border border-transparent; }
+  .cell:hover { @apply border-line; }
+  .cell:focus { @apply border-link bg-ground outline-none; }
+  .panel { @apply bg-panel border border-line rounded-lg; }
+  .table { @apply w-full; }
+  .table th { @apply text-left font-medium text-soft px-4 py-2.5 border-b border-line whitespace-nowrap; }
+  .table td { @apply px-4 py-3 border-b border-line/60; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+  .pill { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap; }
+  .chip { @apply inline-block rounded px-2 py-0.5 text-sm font-semibold; background: var(--field); color: #10182b; }
 }
 
-/* The marker: slanted ends and a quick left-to-right stroke when a source is shown. */
-.mark { position: absolute; mix-blend-mode: multiply; background: var(--color-marker); transform-origin: left center;
-  clip-path: polygon(0.5% 12%, 99% 0, 100% 86%, 0 100%); animation: stroke 260ms ease-out; }
-.mark-check { background: var(--color-check); }
-.tag { display: inline; padding: 0.05em 0.35em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.tag-check { background: var(--color-check); color: #4d0626; }
-.tag-mark { background: var(--color-marker); }
-@keyframes stroke { from { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { .mark { animation: none; } }
+/* A value on the page, in the colour of its field. */
+.mark { position: absolute; border-radius: 3px; mix-blend-mode: multiply; background: color-mix(in srgb, var(--field) 45%, white); }
+.mark-on { background: var(--field); animation: pick 220ms ease-out; }
+.ring-mark { position: absolute; border-radius: 4px; border: 2px solid var(--color-check); pointer-events: none; }
+@keyframes pick { from { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .mark-on { animation: none; } }
