@@ -30,3 +30,25 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      - uses: astral-sh/setup-uv@v6
+      - name: Check that the built package serves the web app
+        run: |
+          uv build
+          uv venv /tmp/fresh
+          uv pip install --python /tmp/fresh dist/*.whl
+          /tmp/fresh/bin/docloop start --no-open --port 8399 --data /tmp/data &
+          curl --silent --fail --retry 20 --retry-delay 1 --retry-all-errors localhost:8399/ | grep DocLoop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t docloop .
+      - name: Check that the container answers and asks for the password
+        run: |
+          docker run -d -p 8000:8000 -e DOCLOOP_PASSWORD=test-only docloop
+          curl --silent --fail --retry 20 --retry-delay 1 --retry-all-errors -u docloop:test-only localhost:8000/ | grep DocLoop
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/)" = 401
