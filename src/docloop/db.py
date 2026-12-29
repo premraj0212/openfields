@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import secrets
 import sqlite3
 import threading
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -22,11 +24,36 @@ CREATE TABLE IF NOT EXISTS documents (
   id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   filename TEXT NOT NULL, file TEXT NOT NULL, status TEXT NOT NULL,
   document TEXT, result TEXT, predicted TEXT, error TEXT,
-  created TEXT NOT NULL, approved TEXT
+  created TEXT NOT NULL, approved TEXT, attempts INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS documents_by_project ON documents(project_id, created);
 CREATE INDEX IF NOT EXISTS documents_by_status ON documents(status, created);
+CREATE TABLE IF NOT EXISTS versions (
+  id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  number INTEGER NOT NULL, snapshot TEXT NOT NULL, active INTEGER NOT NULL, created TEXT NOT NULL,
+  UNIQUE (project_id, number)
+);
+CREATE TABLE IF NOT EXISTS api_keys (
+  id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, hint TEXT NOT NULL, hash TEXT UNIQUE NOT NULL, created TEXT NOT NULL,
+  last_used TEXT
+);
+CREATE TABLE IF NOT EXISTS jobs (
+  id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  version_id TEXT NOT NULL REFERENCES versions(id) ON DELETE CASCADE,
+  file TEXT NOT NULL, status TEXT NOT NULL, result TEXT, error TEXT, created TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS jobs_by_status ON jobs(status, created);
+CREATE TABLE IF NOT EXISTS evaluations (
+  id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  model TEXT NOT NULL, status TEXT NOT NULL, snapshot TEXT NOT NULL, done INTEGER NOT NULL,
+  result TEXT, error TEXT, created TEXT NOT NULL
+);
 """
+
+
+MAX_ATTEMPTS = 3
 
 
 class NotFound(LookupError):
@@ -114,7 +141,12 @@ class Store:
 
     def delete_project(self, slug: str) -> None:
         project = self.project(slug)
-        files = self.all("SELECT file FROM documents WHERE project_id=?", project["id"])
+        files = self.all(
+            "SELECT file FROM documents WHERE project_id=?"
+            " UNION SELECT file FROM jobs WHERE project_id=?",
+            project["id"],
+            project["id"],
+        )
         with self.tx() as db:
             db.execute("DELETE FROM projects WHERE id=?", (project["id"],))
         for f in files:
@@ -147,6 +179,8 @@ class Store:
     def set_status(self, doc_id: str, status: str, error: str | None = None) -> None:
         with self.tx() as db:
             db.execute("UPDATE documents SET status=?, error=? WHERE id=?", (status, error, doc_id))
+            if status == "queued":  # asked for by a person, so start counting again
+                db.execute("UPDATE documents SET attempts=0 WHERE id=?", (doc_id,))
 
     def save_prediction(self, doc_id: str, document: dict, result: dict) -> None:
         with self.tx() as db:
@@ -178,16 +212,179 @@ class Store:
 
     def requeue_interrupted(self) -> None:
         with self.tx() as db:
-            db.execute("UPDATE documents SET status='queued' WHERE status='processing'")
+            for table in ("documents", "jobs"):  # one that keeps crashing us must not loop forever
+                db.execute(
+                    f"UPDATE {table} SET status='failed', error='Stopped after repeated crashes'"
+                    " WHERE status='processing' AND attempts>=?",
+                    (MAX_ATTEMPTS,),
+                )
+                db.execute(f"UPDATE {table} SET status='queued' WHERE status='processing'")
 
     def take_next(self) -> dict[str, Any] | None:
         with self.tx() as db:
             row = db.execute(
-                "UPDATE documents SET status='processing' WHERE id=("
+                "UPDATE documents SET status='processing', attempts=attempts+1 WHERE id=("
                 "SELECT id FROM documents WHERE status='queued' ORDER BY created LIMIT 1)"
                 " RETURNING *"
             ).fetchone()
         return _decode(row) if row else None
+
+    # Published versions
+
+    def add_version(self, project_id: str, snapshot: dict[str, Any]) -> dict[str, Any]:
+        with self.tx() as db:
+            last = db.execute(
+                "SELECT COALESCE(MAX(number),0) FROM versions WHERE project_id=?", (project_id,)
+            ).fetchone()[0]
+            db.execute("UPDATE versions SET active=0 WHERE project_id=?", (project_id,))
+            db.execute(
+                "INSERT INTO versions VALUES (?,?,?,?,1,?)",
+                (new_id(), project_id, last + 1, json.dumps(snapshot), now()),
+            )
+        return self.active_version(project_id)
+
+    def versions(self, project_id: str) -> list[dict[str, Any]]:
+        return self.all(
+            "SELECT * FROM versions WHERE project_id=? ORDER BY number DESC", project_id
+        )
+
+    def active_version(self, project_id: str) -> dict[str, Any]:
+        return self.one("SELECT * FROM versions WHERE project_id=? AND active=1", project_id)
+
+    def activate_version(self, project_id: str, number: int) -> None:
+        self.one("SELECT id FROM versions WHERE project_id=? AND number=?", project_id, number)
+        with self.tx() as db:
+            db.execute(
+                "UPDATE versions SET active=(number=?) WHERE project_id=?", (number, project_id)
+            )
+
+    # API keys. They are long and random, so a plain SHA-256 is enough to store them safely.
+
+    def add_key(self, project_id: str, name: str) -> dict[str, Any]:
+        key = "dl_" + secrets.token_urlsafe(32)
+        key_id = new_id()
+        with self.tx() as db:
+            db.execute(
+                "INSERT INTO api_keys VALUES (?,?,?,?,?,?,NULL)",
+                (key_id, project_id, name, key[:7], _hash(key), now()),
+            )
+        return {"id": key_id, "name": name, "key": key}
+
+    def keys(self, project_id: str) -> list[dict[str, Any]]:
+        return self.all(
+            "SELECT id, name, hint, created, last_used FROM api_keys WHERE project_id=?"
+            " ORDER BY created",
+            project_id,
+        )
+
+    def delete_key(self, project_id: str, key_id: str) -> None:
+        with self.tx() as db:
+            db.execute("DELETE FROM api_keys WHERE project_id=? AND id=?", (project_id, key_id))
+
+    def project_for_key(self, key: str) -> dict[str, Any]:
+        found = self.one("SELECT id, project_id FROM api_keys WHERE hash=?", _hash(key))
+        with self.tx() as db:
+            db.execute("UPDATE api_keys SET last_used=? WHERE id=?", (now(), found["id"]))
+        return self.project_by_id(found["project_id"])
+
+    # Jobs from the published API
+
+    def add_job(self, project_id: str, version_id: str, filename: str, content: bytes) -> dict:
+        job_id = new_id()
+        file = job_id + Path(filename).suffix.lower()
+        (self.files / file).write_bytes(content)
+        with self.tx() as db:
+            db.execute(
+                "INSERT INTO jobs (id, project_id, version_id, file, status, created)"
+                " VALUES (?,?,?,?,?,?)",
+                (job_id, project_id, version_id, file, "queued", now()),
+            )
+        return self.job(job_id, project_id)
+
+    def job(self, job_id: str, project_id: str) -> dict[str, Any]:
+        return self.one(
+            "SELECT j.*, v.number FROM jobs j JOIN versions v ON v.id=j.version_id"
+            " WHERE j.id=? AND j.project_id=?",
+            job_id,
+            project_id,
+        )
+
+    def take_job(self) -> dict[str, Any] | None:
+        with self.tx() as db:
+            row = db.execute(
+                "UPDATE jobs SET status='processing', attempts=attempts+1 WHERE id=("
+                "SELECT id FROM jobs WHERE status='queued' ORDER BY created LIMIT 1) RETURNING *"
+            ).fetchone()
+        return _decode(row) if row else None
+
+    def finish_job(self, job: dict, result: dict | None = None, error: str | None = None) -> None:
+        """Store the outcome and delete the caller's file: the API keeps no documents."""
+        (self.files / job["file"]).unlink(missing_ok=True)
+        with self.tx() as db:
+            db.execute(
+                "UPDATE jobs SET status=?, result=?, error=? WHERE id=?",
+                (
+                    "failed" if error else "done",
+                    json.dumps(result) if result else None,
+                    error,
+                    job["id"],
+                ),
+            )
+
+    def forget_old_jobs(self, hours: int = 24) -> None:
+        cutoff = (datetime.now(UTC) - timedelta(hours=hours)).isoformat(timespec="microseconds")
+        with self.tx() as db:
+            db.execute(
+                "DELETE FROM jobs WHERE status IN ('done','failed') AND created<?", (cutoff,)
+            )
+
+    # Accuracy measurements, worked through one document at a time
+
+    def add_evaluation(self, project_id: str, model: str, document_ids: list[str]) -> dict:
+        eval_id = new_id()
+        with self.tx() as db:
+            db.execute(
+                "INSERT INTO evaluations VALUES (?,?,?,'running',?,0,NULL,NULL,?)",
+                (eval_id, project_id, model, json.dumps({"ids": document_ids, "pairs": []}), now()),
+            )
+        return self.one("SELECT * FROM evaluations WHERE id=?", eval_id)
+
+    def evaluations(self, project_id: str) -> list[dict[str, Any]]:
+        return self.all(
+            "SELECT * FROM evaluations WHERE project_id=? ORDER BY created DESC", project_id
+        )
+
+    def running_evaluation(self) -> dict[str, Any] | None:
+        found = self.all(
+            "SELECT * FROM evaluations WHERE status='running' ORDER BY created LIMIT 1"
+        )
+        return found[0] if found else None
+
+    def save_evaluation(
+        self,
+        eval_id: str,
+        snapshot: dict,
+        done: int,
+        result: dict | None = None,
+        error: str | None = None,
+    ) -> None:
+        status = "failed" if error else "done" if result else "running"
+        with self.tx() as db:
+            db.execute(
+                "UPDATE evaluations SET snapshot=?, done=?, status=?, result=?, error=? WHERE id=?",
+                (
+                    json.dumps(snapshot),
+                    done,
+                    status,
+                    json.dumps(result) if result else None,
+                    error,
+                    eval_id,
+                ),
+            )
+
+
+def _hash(key: str) -> str:
+    return hashlib.sha256(key.encode()).hexdigest()
 
 
 _JSON_COLUMNS = {"fields", "document", "result", "predicted", "snapshot"}

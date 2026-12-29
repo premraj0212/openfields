@@ -7,9 +7,13 @@ import threading
 from collections.abc import Callable
 
 from docloop.db import NotFound, Store
+from docloop.engines import llm as engines
 from docloop.engines.llm.base import LLM, LLMError
-from docloop.pipeline.extract import extract
+from docloop.evaluate import summarise
+from docloop.pipeline.extract import Extraction, extract
+from docloop.pipeline.prompt import render_text
 from docloop.pipeline.read import Document, OCREngine, UnreadableDocument, read_document
+from docloop.projects.examples import Example, as_printed, choose
 from docloop.projects.fields import FieldDef
 
 log = logging.getLogger("docloop")
@@ -38,9 +42,25 @@ class Worker:
     def _run(self) -> None:
         while not self._stop.is_set():
             self._wake.clear()
-            while not self._stop.is_set() and (doc := self.store.take_next()):
-                self._process(doc)
+            try:
+                self.store.forget_old_jobs()
+                while not self._stop.is_set() and self._step():
+                    pass
+            except Exception:  # keep serving; the next wake-up tries again
+                log.exception("Worker error")
             self._wake.wait(timeout=5)
+
+    def _step(self) -> bool:
+        """Do one document's work. API callers go first, accuracy measurements last."""
+        if job := self.store.take_job():
+            self._answer(job)
+        elif doc := self.store.take_next():
+            self._process(doc)
+        elif evaluation := self.store.running_evaluation():
+            self._measure(evaluation)
+        else:
+            return False
+        return True
 
     def _process(self, doc: dict) -> None:
         try:
@@ -50,7 +70,8 @@ class Worker:
                 document = Document(**doc["document"])
             else:
                 document = read_document(self.store.files / doc["file"], self.ocr, self.max_pages)
-            result = extract(document, fields, self.llm_factory(project["model"]))
+            pool = [e for e in example_pool(self.store, project["id"], fields) if e[0] != doc["id"]]
+            result = self._extract(document, fields, project["model"], pool)
             self.store.save_prediction(doc["id"], document.model_dump(), result.model_dump())
         except (UnreadableDocument, LLMError) as e:
             self.store.set_status(doc["id"], "failed", str(e))
@@ -59,3 +80,83 @@ class Worker:
         except Exception:
             log.exception("Document %s failed", doc["id"])
             self.store.set_status(doc["id"], "failed", "Unexpected error. See the server log.")
+
+    def _answer(self, job: dict) -> None:
+        try:
+            snap = self.store.one("SELECT * FROM versions WHERE id=?", job["version_id"])[
+                "snapshot"
+            ]
+            document = read_document(self.store.files / job["file"], self.ocr, snap["max_pages"])
+            fields = [FieldDef(**f) for f in snap["fields"]]
+            result = self._extract(
+                document, fields, snap["model"], snap["examples"], snap["instruction"]
+            )
+            if snap["digest"] and engines.digest(snap["model"]) != snap["digest"]:
+                result.warnings.append("The model has changed since this version was published.")
+            self.store.finish_job(job, result.model_dump())
+        except (UnreadableDocument, LLMError) as e:
+            self.store.finish_job(job, error=str(e))
+        except Exception:
+            log.exception("Job %s failed", job["id"])
+            self.store.finish_job(job, error="Unexpected error. See the server log.")
+
+    def _measure(self, evaluation: dict) -> None:
+        """Extract one approved document twice: alone, then with the others as examples."""
+        state, done = evaluation["snapshot"], evaluation["done"]
+        try:
+            project = self.store.project_by_id(evaluation["project_id"])
+            fields = [FieldDef(**f) for f in project["fields"]]
+            if done < len(state["ids"]):
+                try:
+                    doc = self.store.document(state["ids"][done])
+                except NotFound:
+                    doc = None  # deleted since the measurement began
+                if doc and doc["status"] == "approved":
+                    document = Document(**doc["document"])
+                    pool = example_pool(self.store, project["id"], fields)
+                    pool = [e for e in pool if e[0] != doc["id"]]
+                    plain = self._extract(document, fields, evaluation["model"], []).data
+                    helped = (
+                        self._extract(document, fields, evaluation["model"], pool).data
+                        if pool
+                        else plain
+                    )
+                    state["pairs"].append([doc["result"]["data"], plain, helped])
+                done += 1
+            result = None
+            if done >= len(state["ids"]):
+                pairs = state["pairs"]
+                result = {
+                    "documents": len(pairs),
+                    "plain": summarise(fields, [(p[0], p[1]) for p in pairs]),
+                    "with_examples": summarise(fields, [(p[0], p[2]) for p in pairs]),
+                }
+            self.store.save_evaluation(evaluation["id"], state, done, result)
+        except NotFound:
+            pass  # project deleted
+        except LLMError as e:
+            self.store.save_evaluation(evaluation["id"], state, done, error=str(e))
+        except Exception:
+            log.exception("Evaluation %s failed", evaluation["id"])
+            message = "Unexpected error. See the server log."
+            self.store.save_evaluation(evaluation["id"], state, done, error=message)
+
+    def _extract(
+        self,
+        document: Document,
+        fields: list[FieldDef],
+        model: str,
+        pool: list[Example],
+        instruction: str | None = None,
+    ) -> Extraction:
+        chosen = choose(render_text(document.lines), pool)
+        examples = [(text, answer) for _, text, answer in reversed(chosen)]  # best one last
+        return extract(document, fields, self.llm_factory(model), examples, instruction)
+
+
+def example_pool(store: Store, project_id: str, fields: list[FieldDef]) -> list[Example]:
+    pool = []
+    for d in store.documents(project_id, "approved"):
+        lines = Document(**d["document"]).lines
+        pool.append((d["id"], render_text(lines), as_printed(d["result"]["data"], fields, lines)))
+    return pool

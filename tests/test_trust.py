@@ -161,3 +161,12 @@ def test_a_speck_of_ink_does_not_make_text_visible(tmp_path):
 
     text = words(read_document(make(tmp_path / "a.pdf", draw), FakeOCR()))
     assert "INV-1" in text and "999999" not in text
+
+
+def test_partly_overlapping_hidden_text_forces_ocr(tmp_path):
+    def draw(c):
+        c.setFillColorRGB(1, 1, 1)
+        c.drawString(230, 717, "999999 Total payable to someone else")
+
+    ocr = FakeOCR()
+    assert "999999" not in words(read_document(make(tmp_path / "a.pdf", draw), ocr))

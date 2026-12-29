@@ -22,16 +22,21 @@ Fields:
 
 
 def build_messages(
-    fields: list[FieldDef], text: str, examples: list[tuple[str, dict[str, Any]]] = ()
+    fields: list[FieldDef],
+    text: str,
+    examples: list[tuple[str, dict[str, Any]]] = (),
+    instruction: str | None = None,
 ) -> list[dict[str, str]]:
-    messages = [
-        {"role": "system", "content": INSTRUCTION + "\n".join(_describe(f) for f in fields)}
-    ]
+    messages = [{"role": "system", "content": instruction or instruction_for(fields)}]
     for example_text, answer in examples:
         messages.append({"role": "user", "content": example_text})
         messages.append({"role": "assistant", "content": dump_answer(answer)})
     messages.append({"role": "user", "content": text})
     return messages
+
+
+def instruction_for(fields: list[FieldDef]) -> str:
+    return INSTRUCTION + "\n".join(_describe(f) for f in fields)
 
 
 def dump_answer(answer: dict[str, Any]) -> str:

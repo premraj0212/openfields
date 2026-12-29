@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 import io
+import secrets
+import zipfile
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -14,9 +17,13 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from docloop import __version__
+from docloop.api import public
 from docloop.db import NotFound, Store
+from docloop.engines import llm as engines
 from docloop.engines.llm.base import LLM
+from docloop.export import training_files
 from docloop.pipeline.extract import assess, coerce
+from docloop.pipeline.prompt import instruction_for
 from docloop.pipeline.read import (
     IMAGE_SUFFIXES,
     Document,
@@ -26,9 +33,10 @@ from docloop.pipeline.read import (
 )
 from docloop.projects.fields import FieldDef, unique_names
 from docloop.projects.templates import TEMPLATES
-from docloop.worker import Worker
+from docloop.worker import Worker, example_pool
 
 ALLOWED_SUFFIXES = IMAGE_SUFFIXES | {".pdf"}
+MAX_EVALUATED = 30
 
 
 @dataclass
@@ -37,6 +45,7 @@ class Settings:
     max_pages: int = 10
     max_upload_mb: int = 25
     hosts: tuple[str, ...] = ("127.0.0.1", "localhost", "[::1]")
+    password: str | None = None
 
 
 Fields = Annotated[list[FieldDef], Field(min_length=1, max_length=60)]
@@ -65,6 +74,10 @@ class ProjectChange(BaseModel):
         return unique_names(v) if v else v
 
 
+class NewKey(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
 class Correction(BaseModel):
     data: dict[str, Any]
     approve: bool = False
@@ -81,7 +94,7 @@ def create_app(
 
         ocr = RapidOCREngine()
     if llm_factory is None:
-        from docloop.engines.llm import connect as llm_factory
+        llm_factory = engines.connect
     store = Store(settings.data)
     worker = Worker(store, ocr, llm_factory, settings.max_pages)
 
@@ -100,7 +113,11 @@ def create_app(
         """Stop other websites open in the same browser from reaching this local server."""
         host = request.headers.get("host", "").rsplit(":", 1)
         name = host[0] if len(host) == 2 and host[1].isdigit() else request.headers.get("host", "")
-        if name not in settings.hosts:
+        if settings.password:  # reachable by any name on the network, so ask who is calling
+            if not request.url.path.startswith("/v1/") and not _knows(request, settings.password):
+                headers = {"WWW-Authenticate": 'Basic realm="DocLoop"'}
+                return JSONResponse({"detail": "Password required"}, 401, headers)
+        elif name not in settings.hosts:
             return JSONResponse({"detail": "Unknown host"}, 400)
         # Browsers cannot add this header across sites without permission we never give.
         changes = request.method not in ("GET", "HEAD", "OPTIONS")
@@ -111,6 +128,12 @@ def create_app(
     @app.exception_handler(NotFound)
     async def not_found(*_):
         return JSONResponse({"detail": "Not found"}, 404)
+
+    app.include_router(public.router)
+
+    @app.get("/api/models")
+    def models():
+        return engines.installed()
 
     @app.get("/api/templates")
     def templates() -> dict[str, list[FieldDef]]:
@@ -156,6 +179,76 @@ def create_app(
         worker.wake()
         return [_summary(d) for d in added]
 
+    @app.get("/api/projects/{slug}/versions")
+    def versions(slug: str):
+        return [_version(v) for v in store.versions(store.project(slug)["id"])]
+
+    @app.post("/api/projects/{slug}/versions", status_code=201)
+    def publish(slug: str):
+        project = store.project(slug)
+        fields = [FieldDef(**f) for f in project["fields"]]
+        snapshot = {
+            "fields": project["fields"],
+            "instruction": instruction_for(fields),
+            "model": project["model"],
+            "digest": engines.digest(project["model"]) if llm_factory is engines.connect else None,
+            "max_pages": settings.max_pages,
+            "examples": example_pool(store, project["id"], fields),
+        }
+        return _version(store.add_version(project["id"], snapshot))
+
+    @app.post("/api/projects/{slug}/versions/{number}/activate", status_code=204)
+    def activate(slug: str, number: int):
+        store.activate_version(store.project(slug)["id"], number)
+
+    @app.get("/api/projects/{slug}/keys")
+    def keys(slug: str):
+        return store.keys(store.project(slug)["id"])
+
+    @app.post("/api/projects/{slug}/keys", status_code=201)
+    def add_key(slug: str, body: NewKey):
+        return store.add_key(store.project(slug)["id"], body.name)
+
+    @app.delete("/api/projects/{slug}/keys/{key_id}", status_code=204)
+    def delete_key(slug: str, key_id: str):
+        store.delete_key(store.project(slug)["id"], key_id)
+
+    @app.get("/api/projects/{slug}/evaluations")
+    def evaluations(slug: str):
+        return [
+            {
+                **{
+                    k: e[k] for k in ("id", "model", "status", "result", "error", "created", "done")
+                },
+                "of": len(e["snapshot"]["ids"]),
+            }
+            for e in store.evaluations(store.project(slug)["id"])
+        ]
+
+    @app.post("/api/projects/{slug}/evaluations", status_code=202)
+    def evaluate(slug: str):
+        project = store.project(slug)
+        approved = store.documents(project["id"], "approved")
+        if not approved:
+            raise HTTPException(409, "Approve at least one document first")
+        latest = sorted(approved, key=lambda d: d["approved"], reverse=True)[:MAX_EVALUATED]
+        store.add_evaluation(project["id"], project["model"], [d["id"] for d in latest])
+        worker.wake()
+
+    @app.get("/api/projects/{slug}/export")
+    def export(slug: str):
+        project = store.project(slug)
+        approved = store.documents(project["id"], "approved")
+        if not approved:
+            raise HTTPException(409, "Approve at least one document first")
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+            files = training_files([FieldDef(**f) for f in project["fields"]], approved)
+            for name, text in files.items():
+                z.writestr(name, text)
+        headers = {"Content-Disposition": f'attachment; filename="{slug}-training.zip"'}
+        return Response(out.getvalue(), media_type="application/zip", headers=headers)
+
     @app.get("/api/documents/{doc_id}")
     def document(doc_id: str):
         return _detail(store.document(doc_id))
@@ -193,6 +286,27 @@ def create_app(
         return Response(out.getvalue(), media_type="image/png")
 
     return app
+
+
+def _knows(request: Request, password: str) -> bool:
+    scheme, _, value = request.headers.get("authorization", "").partition(" ")
+    try:
+        given = base64.b64decode(value).decode().partition(":")[2] if scheme == "Basic" else ""
+    except ValueError:
+        return False
+    return secrets.compare_digest(given.encode(), password.encode())
+
+
+def _version(v: dict[str, Any]) -> dict[str, Any]:
+    s = v["snapshot"]
+    return {
+        "number": v["number"],
+        "active": bool(v["active"]),
+        "created": v["created"],
+        "model": s["model"],
+        "fields": [f["name"] for f in s["fields"]],
+        "examples": len(s["examples"]),
+    }
 
 
 def check_upload(file: UploadFile, settings: Settings) -> bytes:

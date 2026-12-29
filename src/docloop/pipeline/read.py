@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Protocol
 
+import numpy as np
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 from PIL import Image, ImageChops, ImageOps, UnidentifiedImageError
@@ -13,6 +14,8 @@ from pydantic import BaseModel, Field
 RENDER_DPI = 200
 MIN_TEXT_CHARS = 20
 MIN_CONTRAST = 24  # out of 255; below this, people cannot see the text
+MAX_LINES = 1500  # more pieces of text than this on one page is not a normal document
+MAX_OVERLAP = 0.15
 MIN_INK = 0.05  # share of a text box that must carry visible ink
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"}
 IMAGE_FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP")
@@ -108,6 +111,8 @@ def _embedded_lines(page: pdfium.PdfPage, index: int) -> list[Line]:
     if width <= 0 or height <= 0:
         return []
     text = page.get_textpage()
+    if text.count_rects() > MAX_LINES:
+        return []
     found = []
     for i in range(text.count_rects()):
         x0, y0, x1, y1 = text.get_rect(i)
@@ -160,14 +165,14 @@ def _visible(ink: Image.Image, box: tuple[float, float, float, float]) -> bool:
 
 def _stacked(lines: list[Line]) -> bool:
     """Text printed over other text: the ink cannot show which of the two people see."""
-    for i, a in enumerate(lines):
-        for b in lines[i + 1 :]:
-            w = min(a.box[2], b.box[2]) - max(a.box[0], b.box[0])
-            h = min(a.box[3], b.box[3]) - max(a.box[1], b.box[1])
-            smaller = min((q[2] - q[0]) * (q[3] - q[1]) for q in (a.box, b.box))
-            if w > 0 and h > 0 and w * h > 0.5 * smaller:
-                return True
-    return False
+    x0, y0, x1, y1 = np.array([line.box for line in lines]).T
+    wide = np.minimum.outer(x1, x1) - np.maximum.outer(x0, x0)
+    high = np.minimum.outer(y1, y1) - np.maximum.outer(y0, y0)
+    area = (x1 - x0) * (y1 - y0)
+    shared = np.clip(wide, 0, None) * np.clip(high, 0, None)
+    np.fill_diagonal(shared, 0)
+    # Below this share, a neighbour's ink cannot lift hidden text over MIN_INK.
+    return bool((shared > MAX_OVERLAP * np.minimum.outer(area, area)).any())
 
 
 def _usable(lines: list[Line]) -> bool:

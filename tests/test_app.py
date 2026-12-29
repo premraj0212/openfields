@@ -142,3 +142,15 @@ def test_delete_document_removes_the_file(client, tmp_path):
     assert client.delete(f"/api/documents/{d}").status_code == 204
     assert client.get(f"/api/documents/{d}").status_code == 404
     assert not list((tmp_path / "data" / "files").iterdir())
+
+
+def test_a_document_that_keeps_crashing_the_server_is_given_up_on(tmp_path):
+    from docloop.db import Store
+
+    store = Store(tmp_path / "d")
+    p = store.add_project("x", [{"name": "a"}], "ollama/m")
+    d = store.add_document(p["id"], "a.pdf", b"")["id"]
+    for _ in range(3):
+        assert store.take_next()["id"] == d
+        store.requeue_interrupted()
+    assert store.take_next() is None and "crashes" in store.document(d)["error"]

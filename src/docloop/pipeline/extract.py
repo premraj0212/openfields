@@ -41,12 +41,13 @@ def extract(
     fields: list[FieldDef],
     llm: LLM,
     examples: list[tuple[str, dict[str, Any]]] = (),
+    instruction: str | None = None,
 ) -> Extraction:
     data, error = None, None
     if not document.lines:
         error = "No text was found in this document."
     else:
-        messages = build_messages(fields, render_text(document.lines), examples)
+        messages = build_messages(fields, render_text(document.lines), examples, instruction)
         schema = json_schema(fields, printed=True)
         for _ in range(2):
             reply = llm.complete(messages, schema)

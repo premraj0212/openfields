@@ -11,7 +11,7 @@ from rapidfuzz import fuzz
 
 from docloop.pipeline.read import Line
 
-_NUMBER = re.compile(r"\(?-?\s?\d[\d.,' ]*\)?")
+NUMBER = re.compile(r"\(?-?\s?\d[\d.,' ]*\)?")
 _DATE = re.compile(
     r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/. ]\d{1,2}[-/. ]\d{2,4}"
     r"|\d{1,2}(?:st|nd|rd|th)?[ -]*[A-Za-z]{3,9}\.?,?[ -]*\d{2,4}"
@@ -22,7 +22,7 @@ _DATE = re.compile(
 def parse_number(raw: str, measure: bool = False) -> float | None:
     """Read a printed number. A lone separator before exactly three digits means thousands,
     except in a measure such as a weight, where a dot is a decimal point."""
-    found = _NUMBER.search(str(raw))
+    found = NUMBER.search(str(raw))
     if not found:
         return None
     token = found.group()
@@ -78,7 +78,7 @@ def trace(value: Any, kind: str, lines: list[Line]) -> list[int]:
         hits = [
             i
             for i, line in enumerate(lines)
-            if any(_same(parse_number(t), value) for t in _NUMBER.findall(line.text))
+            if any(_same(parse_number(t), value) for t in NUMBER.findall(line.text))
         ]
         return hits[-1:]  # amounts repeat; the last is usually the total being asked about
     if kind == "date":
