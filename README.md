@@ -1,1 +1,146 @@
 # DocLoop
+
+**Turn documents into a private API. Runs on your laptop. Fix a mistake once and it learns from it.**
+
+DocLoop reads invoices, receipts and your own kinds of document with OCR and a small local language
+model. You check the results beside the page, then publish them as an API for your own software. No
+cloud service, no GPU server, no telemetry.
+
+![Reviewing an invoice, catching a wrong total, and publishing the API](docs/images/demo.gif)
+
+## Quick start
+
+You need [uv](https://docs.astral.sh/uv/) and a recent [Ollama](https://ollama.com). The default
+model is a 3.3 GB download and runs well with 16 GB of memory.
+
+```bash
+ollama pull qwen3.5:4b
+```
+
+```bash
+uvx --from https://github.com/premraj0212/docloop/releases/download/v0.1.0/docloop-0.1.0-py3-none-any.whl docloop start
+```
+
+Your browser opens at `http://localhost:8000`. Create an invoice project and drop in the files from
+[`samples/`](samples), which are invented. If something is missing, run `docloop doctor` in place of
+`docloop start`.
+
+## What you get
+
+| Step | What happens |
+|---|---|
+| **Load** | Drop in PDFs, scans or photos. Start from the invoice or receipt template, or define your own fields. |
+| **Predict** | DocLoop uses the text inside the PDF when it can be trusted and OCR when it cannot. The model fills in your fields. |
+| **Refine** | Click a value and its source lights up on the page. Values that are not on the page, or do not add up, are marked with the reason. |
+| **Measure** | See accuracy per field on documents you approved, with and without your corrections as examples. |
+| **Publish** | Freeze a version, create a key, call the endpoint. Later edits do not change what your software gets. |
+| **Train elsewhere** | Export approved documents as chat-format training data. Serve the tuned model from any OpenAI-compatible server and select it in DocLoop. |
+
+```bash
+curl -F file=@invoice.pdf -H "Authorization: Bearer YOUR_KEY" \
+  http://localhost:8000/v1/projects/invoices/extract
+```
+
+```json
+{
+  "status": "done",
+  "version": 1,
+  "data": {"vendor": "Northwind Paper Co.", "total": 15616.51, "due_date": null},
+  "needs_review": false,
+  "review": {}
+}
+```
+
+The reply is shortened here. `review` lists each doubtful field with the reason, so your software can
+send only those to a person.
+
+## How well does it work?
+
+Measured on documents kept aside during development, 40 of each, on a Mac with an M4 Pro and 24 GB of memory:
+
+| Model | Invoice fields | Receipt amounts | Receipt line items (F1) | Seconds per invoice / receipt |
+|---|---|---|---|---|
+| **qwen3.5:4b** (default) | 360 of 360 | 66 of 76 | 0.79 | 10.5 / 4.3 |
+| qwen3.5:2b | 356 of 360 | 58 of 76 | 0.69 | 7.4 / 3.2 |
+| granite4.2:3b | 348 of 360 | 52 of 76 | 0.75 | 7.4 / 3.7 |
+
+**Do corrections help?** Reading the same 40 receipts with the default model, first alone and then with
+other corrected receipts as examples, right values went from **160 to 184 of 240**. Shop names (25 to
+36), subtotals (22 to 29) and complete item lists (5 to 12) improved most. Totals got slightly worse
+(34 to 32).
+
+Read these numbers with care:
+
+- The invoices are **synthetic**, made by [our own script](benchmarks/make_invoices.py). Real ones are
+  messier, so expect less than a perfect score.
+- The receipts are real photos from Indonesia, from
+  [CORD](https://github.com/clovaai/cord) (CC BY 4.0). "Amounts" are subtotal, tax and total.
+- **Not every mistake gets flagged.** On receipts the default model got 10 amounts wrong and 3 were
+  marked for checking. Keep a person in the loop when money is involved.
+
+Measure your own documents on the Accuracy page, or repeat these with
+[`benchmarks/run.py`](benchmarks/run.py) and [`benchmarks/refine.py`](benchmarks/refine.py).
+
+## How it works
+
+```
+PDF or photo -> text and positions -> small LLM -> checks -> review -> API
+                (PDF text or OCR)     (your fields)  (code)   (you)
+```
+
+- **The model copies, code does the rest.** Numbers and dates are copied as printed, then parsed by
+  code, which also finds each value on the page and checks that the sums agree.
+- **No invented confidence scores.** A value is flagged for a stated reason, never "87% sure".
+- **Corrections become examples.** The approved documents most like the new one go into the prompt.
+  Nothing is trained, so it helps from the first correction.
+
+It runs as one process with one SQLite file. OCR is PP-OCR through
+[RapidOCR](https://github.com/RapidAI/RapidOCR). Models come from Ollama or any OpenAI-compatible
+server on your network.
+
+## Is this the right tool?
+
+| If you want | Use |
+|---|---|
+| Fields from business documents, checked by a person, as a local API | DocLoop |
+| Whole documents turned into Markdown for search or RAG | [Docling](https://github.com/docling-project/docling), [MinerU](https://github.com/opendatalab/MinerU) |
+| OCR as a building block | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) |
+| A larger platform with ETL pipelines and many connectors | [Unstract](https://github.com/Zipstack/unstract) |
+
+DocLoop is young. It has no user accounts, handwriting support or built-in training, and reads the
+first 10 pages of a document (it tells you when there were more).
+
+## Settings
+
+| Variable | Purpose |
+|---|---|
+| `DOCLOOP_PASSWORD` | Required before you can share DocLoop with `docloop start --host 0.0.0.0` |
+| `DOCLOOP_OLLAMA_URL` | Ollama somewhere other than this computer |
+| `DOCLOOP_OPENAI_URL`, `DOCLOOP_OPENAI_KEY` | An OpenAI-compatible server, such as vLLM, llama.cpp or `mlx_lm.server` |
+
+For what is and is not protected, read [SECURITY.md](SECURITY.md).
+
+### Docker
+
+Put your settings in a file named `.env` beside `compose.yaml`:
+
+```
+DOCLOOP_PASSWORD=choose-a-password
+DOCLOOP_OLLAMA_URL=http://host.docker.internal:11434
+```
+
+```bash
+docker compose up -d --build docloop
+```
+
+Open `http://localhost:8000` and sign in with that password and any user name. This uses the Ollama
+already on your computer, which is the fast option on a Mac because containers cannot use its GPU. To
+run Ollama in Docker too, leave out the second line of `.env`, start everything with
+`docker compose up -d --build`, then run `docker compose exec ollama ollama pull qwen3.5:4b`.
+
+## Contributing
+
+An awkward layout that extracts badly is the most useful thing you can bring, as long as the data is
+invented. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Apache-2.0. The models you use have their own licences.
