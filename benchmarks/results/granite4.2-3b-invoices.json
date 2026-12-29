@@ -1,0 +1,195 @@
+{
+ "model": "granite4.2:3b",
+ "dataset": "invoices",
+ "split": "test",
+ "documents": 40,
+ "field_accuracy": 0.9667,
+ "fields": {
+  "vendor": "31/40",
+  "customer": "40/40",
+  "invoice_number": "40/40",
+  "invoice_date": "39/40",
+  "due_date": "38/40",
+  "currency": "40/40",
+  "subtotal": "40/40",
+  "tax": "40/40",
+  "total": "40/40"
+ },
+ "line_item_f1": 0.9972,
+ "wrong_values_flagged": "3/12",
+ "errors": 0,
+ "median_seconds": 7.4,
+ "failures": [
+  {
+   "file": "invoice-01.jpg",
+   "field": "vendor",
+   "want": "Kestrel IT Services",
+   "got": "Kestrel IT Services | 1801 Station Street | Thank you for your business",
+   "flagged": false
+  },
+  {
+   "file": "invoice-04.pdf",
+   "field": "vendor",
+   "want": "Osterberg Werkzeuge GmbH",
+   "got": "Osterberg Werkzeuge GmbH | 1801 Station Street | Thank you for your business",
+   "flagged": false
+  },
+  {
+   "file": "invoice-07.jpg",
+   "field": "vendor",
+   "want": "Osterberg Werkzeuge GmbH",
+   "got": "Osterberg Werkzeuge GmbH | 220 Birch Avenue | Thank you for your business",
+   "flagged": false
+  },
+  {
+   "file": "invoice-10.pdf",
+   "field": "vendor",
+   "want": "Fernhill Dairy Inc.",
+   "got": "Fernhill Dairy Inc. | 220 Birch Avenue | Thank you for your business",
+   "flagged": false
+  },
+  {
+   "file": "invoice-13.jpg",
+   "field": "vendor",
+   "want": "Osterberg Werkzeuge GmbH",
+   "got": "Osterberg Werkzeuge GmbH | 220 Birch Avenue | Thank you for your business",
+   "flagged": false
+  },
+  {
+   "file": "invoice-13.jpg",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "On-site support (hours)",
+     "quantity": 10,
+     "unit_price": 349.57,
+     "amount": 3495.7
+    },
+    {
+     "description": "A4 copy paper 80gsm",
+     "quantity": 4,
+     "unit_price": 143.94,
+     "amount": 575.76
+    },
+    {
+     "description": "Torque wrench 1/2in",
+     "quantity": 14,
+     "unit_price": 154.43,
+     "amount": 2162.02
+    },
+    {
+     "description": "Steel bolts M8 box",
+     "quantity": 1,
+     "unit_price": 261.15,
+     "amount": 261.15
+    },
+    {
+     "description": "Network cable 5m",
+     "quantity": 11,
+     "unit_price": 96.38,
+     "amount": 1060.18
+    },
+    {
+     "description": "Poster print A1",
+     "quantity": 2,
+     "unit_price": 346.96,
+     "amount": 693.92
+    },
+    {
+     "description": "Pallet delivery, zone 2",
+     "quantity": 4,
+     "unit_price": 79.5,
+     "amount": 318.0
+    }
+   ],
+   "got": [
+    {
+     "description": "On-site support (hours)",
+     "quantity": 10,
+     "unit_price": 349.57,
+     "amount": 3495.7
+    },
+    {
+     "description": "A4 copy paper 80gsm",
+     "quantity": 4,
+     "unit_price": 143.94,
+     "amount": 575.76
+    },
+    {
+     "description": "Torque wrench 1/2in",
+     "quantity": 14,
+     "unit_price": 154.43,
+     "amount": 2162.02
+    },
+    {
+     "description": "Network cable 5m",
+     "quantity": 11,
+     "unit_price": 96.38,
+     "amount": 1060.18
+    },
+    {
+     "description": "Poster print A1",
+     "quantity": 2,
+     "unit_price": 346.96,
+     "amount": 693.92
+    },
+    {
+     "description": "Pallet delivery, zone 2",
+     "quantity": 4,
+     "unit_price": 79.5,
+     "amount": 318
+    }
+   ]
+  },
+  {
+   "file": "invoice-19.jpg",
+   "field": "vendor",
+   "want": "Blue Harbour Logistics Ltd",
+   "got": "Blue Harbour Logistics Ltd | 220 Birch Avenue | Thank you for your business",
+   "flagged": false
+  },
+  {
+   "file": "invoice-22.pdf",
+   "field": "vendor",
+   "want": "Tidal Print Works",
+   "got": "Tidal Print Works | 220 Birch Avenue | Thank you for your business",
+   "flagged": false
+  },
+  {
+   "file": "invoice-32.pdf",
+   "field": "invoice_date",
+   "want": "2026-09-05",
+   "got": "05.09.2026",
+   "flagged": true
+  },
+  {
+   "file": "invoice-32.pdf",
+   "field": "due_date",
+   "want": "2026-10-05",
+   "got": "05.10.2026",
+   "flagged": true
+  },
+  {
+   "file": "invoice-34.pdf",
+   "field": "vendor",
+   "want": "Tidal Print Works",
+   "got": "Tidal Print Works | 1801 Station Street | Thank you for your business",
+   "flagged": false
+  },
+  {
+   "file": "invoice-37.jpg",
+   "field": "vendor",
+   "want": "Fernhill Dairy Inc.",
+   "got": "Fernhill Dairy Inc. | 1801 Station Street | Thank you for your business",
+   "flagged": false
+  },
+  {
+   "file": "invoice-38.pdf",
+   "field": "due_date",
+   "want": "2026-03-01",
+   "got": "01.03.2026",
+   "flagged": true
+  }
+ ],
+ "machine": "Darwin arm64"
+}

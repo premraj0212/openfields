@@ -1,0 +1,407 @@
+{
+ "model": "gemma4:latest",
+ "dataset": "receipts",
+ "split": "test",
+ "documents": 40,
+ "field_accuracy": 0.8684,
+ "fields": {
+  "subtotal": "21/23",
+  "tax": "12/16",
+  "total": "33/37"
+ },
+ "line_item_f1": 0.8273,
+ "wrong_values_flagged": "3/10",
+ "errors": 0,
+ "median_seconds": 4.7,
+ "failures": [
+  {
+   "file": "cord-test-005.png",
+   "field": "subtotal",
+   "want": 46636.0,
+   "got": null,
+   "flagged": false
+  },
+  {
+   "file": "cord-test-005.png",
+   "field": "tax",
+   "want": 4664.0,
+   "got": 10,
+   "flagged": false
+  },
+  {
+   "file": "cord-test-005.png",
+   "field": "total",
+   "want": 51300.0,
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "cord-test-005.png",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "BASO KUAH",
+     "amount": 43636.0
+    },
+    {
+     "description": "A.MINERAL GELAS",
+     "amount": 3000.0
+    }
+   ],
+   "got": []
+  },
+  {
+   "file": "cord-test-006.png",
+   "field": "tax",
+   "want": 25585.0,
+   "got": 585,
+   "flagged": false
+  },
+  {
+   "file": "cord-test-009.png",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "Goblin's Mace",
+     "amount": 25000.0
+    },
+    {
+     "description": "Mozarella Hot Dog",
+     "amount": 38000.0
+    },
+    {
+     "description": "Chili Pepper Croquette",
+     "amount": 14000.0
+    },
+    {
+     "description": "Cheese Croquette",
+     "amount": 14000.0
+    },
+    {
+     "description": "Plastik Amook",
+     "amount": 0.0
+    },
+    {
+     "description": "Plastik Putih Take Away",
+     "amount": 0.0
+    }
+   ],
+   "got": [
+    {
+     "description": "Goblin's Mace",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 25000
+    },
+    {
+     "description": "Mozarella Hot",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 38000
+    },
+    {
+     "description": "Dog Chili Pepper",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 14000
+    },
+    {
+     "description": "Croquette Cheese",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 14000
+    },
+    {
+     "description": "Croquette Plastik Amook",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 0
+    },
+    {
+     "description": "Croquette Plastik Putih",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 0
+    }
+   ]
+  },
+  {
+   "file": "cord-test-011.png",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "AMBUSH DBL CHS",
+     "amount": 60000.0
+    },
+    {
+     "description": "AMBUSH CHS BUR",
+     "amount": 100000.0
+    }
+   ],
+   "got": [
+    {
+     "description": "4 AMBUSH DBL CHS 60000",
+     "quantity": null,
+     "unit_price": null,
+     "amount": null
+    },
+    {
+     "description": "10 AM9USH CHS BUR 100000",
+     "quantity": null,
+     "unit_price": null,
+     "amount": null
+    }
+   ]
+  },
+  {
+   "file": "cord-test-012.png",
+   "field": "subtotal",
+   "want": 325600.0,
+   "got": 908,
+   "flagged": false
+  },
+  {
+   "file": "cord-test-012.png",
+   "field": "tax",
+   "want": 34351.0,
+   "got": 34,
+   "flagged": false
+  },
+  {
+   "file": "cord-test-012.png",
+   "field": "total",
+   "want": 377859.0,
+   "got": null,
+   "flagged": true
+  },
+  {
+   "file": "cord-test-012.png",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "cashew nuts chkn",
+     "amount": 64500.0
+    },
+    {
+     "description": "garlic pepper beef",
+     "amount": 79500.0
+    },
+    {
+     "description": "red curry beef",
+     "amount": 69500.0
+    },
+    {
+     "description": "phad thai",
+     "amount": 64500.0
+    },
+    {
+     "description": "steamed rice",
+     "amount": 47600.0
+    }
+   ],
+   "got": [
+    {
+     "description": "cashew nuts chkn",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 500
+    },
+    {
+     "description": "garlic pepper beef",
+     "quantity": 9,
+     "unit_price": null,
+     "amount": 500
+    },
+    {
+     "description": "fed curry beef",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 69500
+    },
+    {
+     "description": "phad thai",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 64500
+    },
+    {
+     "description": "4 steamed rice",
+     "quantity": 47,
+     "unit_price": null,
+     "amount": 600
+    }
+   ]
+  },
+  {
+   "file": "cord-test-013.png",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "NASI GOR SFD TLR",
+     "amount": 35000.0
+    },
+    {
+     "description": "ES TEH TAWAR",
+     "amount": 3000.0
+    }
+   ],
+   "got": [
+    {
+     "description": "NASI GOR SFD TLR",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 135000
+    },
+    {
+     "description": "ES TEH TAWAR",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 3000
+    }
+   ]
+  },
+  {
+   "file": "cord-test-020.png",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "SAMGYOPSAL",
+     "amount": 194000.0
+    },
+    {
+     "description": "SUL LUNG TANG",
+     "amount": 75000.0
+    },
+    {
+     "description": "MAKOLI",
+     "amount": 100000.0
+    }
+   ],
+   "got": [
+    {
+     "description": "2",
+     "quantity": 2,
+     "unit_price": null,
+     "amount": 194000
+    },
+    {
+     "description": "SUL LUNG TANG",
+     "quantity": 1,
+     "unit_price": null,
+     "amount": 75000
+    },
+    {
+     "description": "MAKOLI",
+     "quantity": 1,
+     "unit_price": null,
+     "amount": 100000
+    }
+   ]
+  },
+  {
+   "file": "cord-test-022.png",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "Kupon 3",
+     "amount": 28636.0
+    }
+   ],
+   "got": []
+  },
+  {
+   "file": "cord-test-027.png",
+   "field": "total",
+   "want": 54000.0,
+   "got": 5000,
+   "flagged": true
+  },
+  {
+   "file": "cord-test-028.png",
+   "field": "total",
+   "want": 40000.0,
+   "got": 40,
+   "flagged": false
+  },
+  {
+   "file": "cord-test-031.png",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "LUNCH BOX 3P SET W/RED BAG & SP00 N.",
+     "amount": 1944000.0
+    },
+    {
+     "description": "RICE CASE 7L W/CUP",
+     "amount": 975000.0
+    },
+    {
+     "description": "LUNCH BOX 3P SET W/BLACK BAG & SP OON",
+     "amount": 972000.0
+    }
+   ],
+   "got": [
+    {
+     "description": "HPL754DR LUNCH BOX 3P SET W/RED BAG & SPOD",
+     "quantity": 8,
+     "unit_price": 1944000,
+     "amount": 243000
+    },
+    {
+     "description": "DISKON:(20X)",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 1555200
+    },
+    {
+     "description": "PL500 RICE CASE 7L W/CUP",
+     "quantity": null,
+     "unit_price": 195000,
+     "amount": 975000
+    },
+    {
+     "description": "(20Z)",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 780000
+    },
+    {
+     "description": "L754BB LUNCH BOX 3P SET H/BLACK BAG & SP",
+     "quantity": null,
+     "unit_price": 243000,
+     "amount": 972000
+    }
+   ]
+  },
+  {
+   "file": "cord-test-032.png",
+   "field": "line_items",
+   "want": [
+    {
+     "description": "Snack Lestari All",
+     "amount": 54000.0
+    },
+    {
+     "description": "Bakery Aneka Sisir Banana,Pizza,yoko,Mar mer,Daging,abon,keju,cokelat,dll",
+     "amount": 14000.0
+    }
+   ],
+   "got": [
+    {
+     "description": "Bakery Aneka Sisir banana,Pizza,yoko,Mar mer,Daging,abon,keju,cokelat,dll",
+     "quantity": null,
+     "unit_price": null,
+     "amount": 27000
+    }
+   ]
+  },
+  {
+   "file": "cord-test-034.png",
+   "field": "tax",
+   "want": 1500.0,
+   "got": null,
+   "flagged": false
+  }
+ ],
+ "machine": "Darwin arm64"
+}

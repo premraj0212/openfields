@@ -1,0 +1,53 @@
+{
+ "model": "qwen3.5:2b",
+ "dataset": "invoices",
+ "split": "test",
+ "documents": 40,
+ "field_accuracy": 0.9889,
+ "fields": {
+  "vendor": "40/40",
+  "customer": "40/40",
+  "invoice_number": "40/40",
+  "invoice_date": "38/40",
+  "due_date": "38/40",
+  "currency": "40/40",
+  "subtotal": "40/40",
+  "tax": "40/40",
+  "total": "40/40"
+ },
+ "line_item_f1": 1.0,
+ "wrong_values_flagged": "4/4",
+ "errors": 0,
+ "median_seconds": 7.4,
+ "failures": [
+  {
+   "file": "invoice-22.pdf",
+   "field": "invoice_date",
+   "want": "2026-09-01",
+   "got": "01.09.2026",
+   "flagged": true
+  },
+  {
+   "file": "invoice-32.pdf",
+   "field": "invoice_date",
+   "want": "2026-09-05",
+   "got": "05.09.2026",
+   "flagged": true
+  },
+  {
+   "file": "invoice-32.pdf",
+   "field": "due_date",
+   "want": "2026-10-05",
+   "got": "05.10.2026",
+   "flagged": true
+  },
+  {
+   "file": "invoice-38.pdf",
+   "field": "due_date",
+   "want": "2026-03-01",
+   "got": "01.03.2026",
+   "flagged": true
+  }
+ ],
+ "machine": "Darwin arm64"
+}

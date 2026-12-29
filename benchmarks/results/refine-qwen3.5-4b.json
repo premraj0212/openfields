@@ -1,0 +1,3106 @@
+{
+ "model": "ollama/qwen3.5:4b",
+ "split": "test",
+ "documents": 40,
+ "alone": {
+  "fields": {
+   "merchant": {
+    "right": 25,
+    "of": 40
+   },
+   "date": {
+    "right": 40,
+    "of": 40
+   },
+   "subtotal": {
+    "right": 22,
+    "of": 40
+   },
+   "tax": {
+    "right": 34,
+    "of": 40
+   },
+   "total": {
+    "right": 34,
+    "of": 40
+   },
+   "line_items": {
+    "right": 5,
+    "of": 40
+   }
+  },
+  "right": 160,
+  "of": 240
+ },
+ "with_examples": {
+  "fields": {
+   "merchant": {
+    "right": 36,
+    "of": 40
+   },
+   "date": {
+    "right": 40,
+    "of": 40
+   },
+   "subtotal": {
+    "right": 29,
+    "of": 40
+   },
+   "tax": {
+    "right": 35,
+    "of": 40
+   },
+   "total": {
+    "right": 32,
+    "of": 40
+   },
+   "line_items": {
+    "right": 12,
+    "of": 40
+   }
+  },
+  "right": 184,
+  "of": 240
+ },
+ "answers": [
+  {
+   "file": "cord-test-000.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 45455.0,
+    "tax": 4545.0,
+    "total": 50000.0,
+    "line_items": [
+     {
+      "description": "[REG] BLACK SAKURA",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 45455.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 45455,
+    "tax": 4545,
+    "total": 50000,
+    "line_items": [
+     {
+      "description": "BLACK SAKURA",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 45455
+     },
+     {
+      "description": "COOKIE DOH SAUCES",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "NATA DE COCO",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 45455,
+    "tax": 4545,
+    "total": 50000,
+    "line_items": [
+     {
+      "description": "[REG] BLACK SAKURA",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 45455
+     },
+     {
+      "description": "COOKIE DOH SAUCES",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "NATA DE COCO",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-001.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 36000.0,
+    "tax": null,
+    "total": null,
+    "line_items": [
+     {
+      "description": "Bumbu Kaldu Ayam 1",
+      "quantity": null,
+      "unit_price": 36000.0,
+      "amount": 36000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 36000,
+    "tax": null,
+    "total": null,
+    "line_items": [
+     {
+      "description": "Bumbu Kaldu Ayam 1",
+      "quantity": 1,
+      "unit_price": 36000,
+      "amount": 36000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 36000,
+    "tax": null,
+    "total": 50000,
+    "line_items": [
+     {
+      "description": "Bumbu Kaldu Ayam",
+      "quantity": 1,
+      "unit_price": 36000,
+      "amount": 36000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-002.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 17000.0,
+    "tax": null,
+    "total": 17000.0,
+    "line_items": [
+     {
+      "description": "CINNAMON SUGAR",
+      "quantity": 1.0,
+      "unit_price": 17000.0,
+      "amount": 17000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 17000,
+    "tax": null,
+    "total": 17000,
+    "line_items": []
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 17000,
+    "tax": null,
+    "total": 17000,
+    "line_items": [
+     {
+      "description": "CINNAMONSUGAR",
+      "quantity": 1,
+      "unit_price": 7000,
+      "amount": 17000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-003.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 230000.0,
+    "line_items": [
+     {
+      "description": "BANABERRY FRESH CREAM CAK",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 230000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 230000,
+    "tax": null,
+    "total": 230000,
+    "line_items": [
+     {
+      "description": "BANABERRY FRESH CREAM CAK",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 230000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 230000,
+    "line_items": [
+     {
+      "description": "BANABERRY FRESH CREAM CAK",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 230000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-004.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 120000.0,
+    "line_items": []
+   },
+   "alone": {
+    "merchant": "BLUS WANITA",
+    "date": null,
+    "subtotal": 120000,
+    "tax": 0,
+    "total": 120000,
+    "line_items": [
+     {
+      "description": "SHOPPING BAG",
+      "quantity": 18120,
+      "unit_price": null,
+      "amount": 0
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 120000,
+    "tax": null,
+    "total": 120000,
+    "line_items": [
+     {
+      "description": "0571-1854 BLUS WANITA",
+      "quantity": 1,
+      "unit_price": 20000,
+      "amount": 20000
+     },
+     {
+      "description": "1002-0060 SHOPPING BAG",
+      "quantity": 1,
+      "unit_price": 18120000,
+      "amount": 18120000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-005.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 46636.0,
+    "tax": 4664.0,
+    "total": 51300.0,
+    "line_items": [
+     {
+      "description": "BASO KUAH",
+      "quantity": 1.0,
+      "unit_price": 43636.0,
+      "amount": 43636.0
+     },
+     {
+      "description": "A.MINERAL GELAS",
+      "quantity": 1.0,
+      "unit_price": 3000.0,
+      "amount": 3000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "WAW.CUF LUSSME",
+    "date": null,
+    "subtotal": null,
+    "tax": 10,
+    "total": null,
+    "line_items": []
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": null,
+    "line_items": []
+   }
+  },
+  {
+   "file": "cord-test-006.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 238000.0,
+    "tax": 25585.0,
+    "total": 281435.0,
+    "line_items": [
+     {
+      "description": "RedVelvet Cheese Slc",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 38000.0
+     },
+     {
+      "description": "Chicken Baked Rice",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 55000.0
+     },
+     {
+      "description": "Fish n Chips",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 65000.0
+     },
+     {
+      "description": "Mushroom Soup",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 35000.0
+     },
+     {
+      "description": "Chamomile",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 25000.0
+     },
+     {
+      "description": "Iced Tea",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 20000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "RedVelvet Cheese Slc",
+    "date": null,
+    "subtotal": 238000,
+    "tax": 585,
+    "total": 281435,
+    "line_items": [
+     {
+      "description": "Chicken Baked Rice",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 55000
+     },
+     {
+      "description": "Fish n Chips",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 65000
+     },
+     {
+      "description": "Nushroom Soup",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 35000
+     },
+     {
+      "description": "Chamomile",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 25000
+     },
+     {
+      "description": "Iced Tea",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 20000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 238000,
+    "tax": 585,
+    "total": 281435,
+    "line_items": [
+     {
+      "description": "RedVelvet Cheese Slc",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 38000
+     },
+     {
+      "description": "Chicken Baked Rice",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 55000
+     },
+     {
+      "description": "Fish n Chips",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 65000
+     },
+     {
+      "description": "Nushroom Soup",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 35000
+     },
+     {
+      "description": "Chamomile",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 25000
+     },
+     {
+      "description": "Iced Tea",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 20000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-007.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 63000.0,
+    "line_items": [
+     {
+      "description": "Lemon Tea (L)",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 25000.0
+     },
+     {
+      "description": "Caramel Small",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 38000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 63000,
+    "tax": null,
+    "total": 63000,
+    "line_items": [
+     {
+      "description": "Lemon Tea (L)",
+      "quantity": null,
+      "unit_price": 25000,
+      "amount": 25000
+     },
+     {
+      "description": "Caramel Small",
+      "quantity": null,
+      "unit_price": 38000,
+      "amount": 38000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 63000,
+    "tax": null,
+    "total": 63000,
+    "line_items": [
+     {
+      "description": "Lemon Tea (L)",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 25000
+     },
+     {
+      "description": "Caramel Small",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 38000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-008.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 63636.0,
+    "tax": 6364.0,
+    "total": 70000.0,
+    "line_items": [
+     {
+      "description": "[LG] BLACK SAKURA",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 59091.0
+     },
+     {
+      "description": "IVINERAL WATER (bundling) 5k",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 4545.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 63636,
+    "tax": 6364,
+    "total": 70000,
+    "line_items": [
+     {
+      "description": "LG BLACK SAKURA",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 59091
+     },
+     {
+      "description": "LONGAN",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "ROASTED ALMOND",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "NANGGO",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "VINERAL WATER (bundling) 5k",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 4545
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 63636,
+    "tax": 6364,
+    "total": 70000,
+    "line_items": [
+     {
+      "description": "[LG] BLACK SAKURA",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 59091
+     },
+     {
+      "description": "LONGAN",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "ROASTED ALMOND",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "NANGGO",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "VINERAL WATER (bundling) 5k",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 4545
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-009.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 91000.0,
+    "tax": null,
+    "total": 91000.0,
+    "line_items": [
+     {
+      "description": "Goblin's Mace",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 25000.0
+     },
+     {
+      "description": "Mozarella Hot Dog",
+      "quantity": 2.0,
+      "unit_price": null,
+      "amount": 38000.0
+     },
+     {
+      "description": "Chili Pepper Croquette",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 14000.0
+     },
+     {
+      "description": "Cheese Croquette",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 14000.0
+     },
+     {
+      "description": "Plastik Amook",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 0.0
+     },
+     {
+      "description": "Plastik Putih Take Away",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 0.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "Goblin's Mace",
+    "date": null,
+    "subtotal": 91000,
+    "tax": null,
+    "total": 91000,
+    "line_items": [
+     {
+      "description": "Mozarella Hot",
+      "quantity": 25000,
+      "unit_price": null,
+      "amount": 38000
+     },
+     {
+      "description": "Dog Chili Pepper Croquette Cheese Croquette",
+      "quantity": 14000,
+      "unit_price": null,
+      "amount": 14000
+     },
+     {
+      "description": "Plastik Amook Plastik Putih",
+      "quantity": 0,
+      "unit_price": null,
+      "amount": 0
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": "Goblin's Mace",
+    "date": null,
+    "subtotal": 91000,
+    "tax": null,
+    "total": 91000,
+    "line_items": [
+     {
+      "description": "Mozarella Hot",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 38000
+     },
+     {
+      "description": "Dog Chili Pepper",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 14000
+     },
+     {
+      "description": "Croquette Cheese",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 14000
+     },
+     {
+      "description": "Plastik Amook",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "Plastik Putih",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-010.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 156000.0,
+    "line_items": [
+     {
+      "description": "Propolis Cair",
+      "quantity": 1.0,
+      "unit_price": 156000.0,
+      "amount": 156000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 156000,
+    "tax": null,
+    "total": 156000,
+    "line_items": [
+     {
+      "description": "Propolis Cair 1",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 156000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 156000,
+    "tax": null,
+    "total": null,
+    "line_items": [
+     {
+      "description": "Propolis Cair 1",
+      "quantity": null,
+      "unit_price": 156000,
+      "amount": 156000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-011.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 160000.0,
+    "tax": 16000.0,
+    "total": 176000.0,
+    "line_items": [
+     {
+      "description": "AMBUSH DBL CHS",
+      "quantity": 4.0,
+      "unit_price": null,
+      "amount": 60000.0
+     },
+     {
+      "description": "AMBUSH CHS BUR",
+      "quantity": 10.0,
+      "unit_price": null,
+      "amount": 100000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 160000,
+    "tax": 16000,
+    "total": 176000,
+    "line_items": []
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 160000,
+    "tax": 16000,
+    "total": 176000,
+    "line_items": [
+     {
+      "description": "4 AMBUSH DBL CHS",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 60000
+     },
+     {
+      "description": "10 AM9USH CHS BUR",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 100000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-012.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 325600.0,
+    "tax": 34351.0,
+    "total": 377859.0,
+    "line_items": [
+     {
+      "description": "cashew nuts chkn",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 64500.0
+     },
+     {
+      "description": "garlic pepper beef",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 79500.0
+     },
+     {
+      "description": "red curry beef",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 69500.0
+     },
+     {
+      "description": "phad thai",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 64500.0
+     },
+     {
+      "description": "steamed rice",
+      "quantity": 4.0,
+      "unit_price": null,
+      "amount": 47600.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 500,
+    "tax": 34,
+    "total": null,
+    "line_items": [
+     {
+      "description": "cashew nuts chkn",
+      "quantity": 500,
+      "unit_price": null,
+      "amount": null
+     },
+     {
+      "description": "garlic pepper beef",
+      "quantity": 9,
+      "unit_price": 500,
+      "amount": null
+     },
+     {
+      "description": "fed curry beef",
+      "quantity": 69500,
+      "unit_price": null,
+      "amount": null
+     },
+     {
+      "description": "phad thai",
+      "quantity": 64500,
+      "unit_price": null,
+      "amount": null
+     },
+     {
+      "description": "4 steamed rice",
+      "quantity": 47,
+      "unit_price": 600,
+      "amount": null
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": 34,
+    "total": null,
+    "line_items": [
+     {
+      "description": "cashew nuts chkn",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 500
+     },
+     {
+      "description": "garlic pepper beef",
+      "quantity": null,
+      "unit_price": 9,
+      "amount": 500
+     },
+     {
+      "description": "fed curry beef",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 69500
+     },
+     {
+      "description": "phad thai",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 64500
+     },
+     {
+      "description": "steamed rice",
+      "quantity": 4,
+      "unit_price": null,
+      "amount": 47600
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-013.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 38000.0,
+    "line_items": [
+     {
+      "description": "NASI GOR SFD TLR",
+      "quantity": 1.0,
+      "unit_price": 35000.0,
+      "amount": 35000.0
+     },
+     {
+      "description": "ES TEH TAWAR",
+      "quantity": 1.0,
+      "unit_price": 3000.0,
+      "amount": 3000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 35000,
+    "tax": 3000,
+    "total": 38000,
+    "line_items": [
+     {
+      "description": "NASI GOR SFD TLR",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 35000
+     },
+     {
+      "description": "ES TEH TAWAR",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 3000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 35000,
+    "tax": null,
+    "total": 38000,
+    "line_items": [
+     {
+      "description": "NASI GOR SFD TLR",
+      "quantity": 1,
+      "unit_price": 13000,
+      "amount": 13000
+     },
+     {
+      "description": "ES TEH TAWAR",
+      "quantity": 1,
+      "unit_price": 22000,
+      "amount": 22000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-014.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 40000.0,
+    "line_items": [
+     {
+      "description": "[MD] SOFT STEAMED CHEESEC",
+      "quantity": 2.0,
+      "unit_price": null,
+      "amount": 20000.0
+     },
+     {
+      "description": "[MD] SOFT STEAMED CHOCOCA",
+      "quantity": 2.0,
+      "unit_price": null,
+      "amount": 20000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 40000,
+    "tax": null,
+    "total": 40000,
+    "line_items": [
+     {
+      "description": "SOFT STEAMED CHEESEC",
+      "quantity": 2,
+      "unit_price": null,
+      "amount": 20000
+     },
+     {
+      "description": "SOFT STEAMED CHOCOCA",
+      "quantity": 2,
+      "unit_price": null,
+      "amount": 20000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 40000,
+    "tax": null,
+    "total": 40000,
+    "line_items": [
+     {
+      "description": "[MD] SOFT STEAMED CHEESEC",
+      "quantity": 2,
+      "unit_price": null,
+      "amount": 20000
+     },
+     {
+      "description": "[MD] SOFT STEAMED CHOCOCA",
+      "quantity": 2,
+      "unit_price": null,
+      "amount": 20000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-015.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 63000.0,
+    "line_items": [
+     {
+      "description": "TWIST DONUT",
+      "quantity": 6.0,
+      "unit_price": null,
+      "amount": 54000.0
+     },
+     {
+      "description": "REDBEAN BREAD",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 9000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "6 TWIST DONUT",
+    "date": null,
+    "subtotal": 54000,
+    "tax": null,
+    "total": 63000,
+    "line_items": [
+     {
+      "description": "1 REDBEAN BREAD",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 9000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 63000,
+    "line_items": [
+     {
+      "description": "TWIST DONUT",
+      "quantity": 6,
+      "unit_price": null,
+      "amount": 54000
+     },
+     {
+      "description": "REDBEAN BREAD",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 9000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-016.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 118000.0,
+    "line_items": [
+     {
+      "description": "5001-Corn Flakes Cookies",
+      "quantity": 1.0,
+      "unit_price": 56000.0,
+      "amount": 56000.0
+     },
+     {
+      "description": "5003-Chokoreto Cookies",
+      "quantity": 1.0,
+      "unit_price": 62000.0,
+      "amount": 62000.0
+     },
+     {
+      "description": "6002-Plastic Bag Medium",
+      "quantity": 1.0,
+      "unit_price": 0.0,
+      "amount": 0.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 118000,
+    "tax": null,
+    "total": 118000,
+    "line_items": [
+     {
+      "description": "5001-Corn Flakes Cookies",
+      "quantity": 1,
+      "unit_price": 56000,
+      "amount": 56000
+     },
+     {
+      "description": "5003-Chokoreto Cookies",
+      "quantity": 1,
+      "unit_price": 62000,
+      "amount": 62000
+     },
+     {
+      "description": "6002-Plastic Bag Medium",
+      "quantity": 1,
+      "unit_price": 0,
+      "amount": 0
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 118000,
+    "tax": null,
+    "total": 118000,
+    "line_items": [
+     {
+      "description": "5001-Corn Flakes Cookies",
+      "quantity": 1,
+      "unit_price": 56000,
+      "amount": 56000
+     },
+     {
+      "description": "5003-Chokoreto Cookies",
+      "quantity": 1,
+      "unit_price": 62000,
+      "amount": 62000
+     },
+     {
+      "description": "6002-Plastic Bag Medium",
+      "quantity": 1,
+      "unit_price": 0,
+      "amount": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-017.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 43000.0,
+    "line_items": [
+     {
+      "description": "TWIST STRAWBERRY DONUT",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 10000.0
+     },
+     {
+      "description": "TLJ CROQUETTE",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 17000.0
+     },
+     {
+      "description": "POTATO PEPPER BAGEL",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 16000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 43000,
+    "tax": null,
+    "total": 50000,
+    "line_items": [
+     {
+      "description": "1 TWIST STRAWBERRY DONUT",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 10000
+     },
+     {
+      "description": "1 TLJ CROQUETTE",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 17000
+     },
+     {
+      "description": "1 POTATO PEPPER BAGEL",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 16000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 43000,
+    "line_items": [
+     {
+      "description": "TWIST STRAWBERRY DONUT",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 10000
+     },
+     {
+      "description": "TLJ CROQUETTE",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 17000
+     },
+     {
+      "description": "POTATO PEPPER BAGEL",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 16000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-018.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 138000.0,
+    "tax": null,
+    "total": 138000.0,
+    "line_items": [
+     {
+      "description": "Nasi Cap Cay Porsi B esar",
+      "quantity": 1.0,
+      "unit_price": 65000.0,
+      "amount": 65000.0
+     },
+     {
+      "description": "Fu Yung Hai",
+      "quantity": 1.0,
+      "unit_price": 65000.0,
+      "amount": 65000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "HAAMI BANLRA",
+    "date": null,
+    "subtotal": 138000,
+    "tax": null,
+    "total": 138000,
+    "line_items": [
+     {
+      "description": "Nasi Cap Cay Porsi Besar",
+      "quantity": 1,
+      "unit_price": 65000,
+      "amount": 65000
+     },
+     {
+      "description": "Teh Tawar",
+      "quantity": 2,
+      "unit_price": 4000,
+      "amount": 8000
+     },
+     {
+      "description": "Fu Yung Hai",
+      "quantity": 1,
+      "unit_price": 65000,
+      "amount": 65000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": "HAAMI BANLRA",
+    "date": null,
+    "subtotal": 138000,
+    "tax": null,
+    "total": 138000,
+    "line_items": [
+     {
+      "description": "Nasi Cap Cay Porsi Besar",
+      "quantity": 1,
+      "unit_price": 65000,
+      "amount": 65000
+     },
+     {
+      "description": "Teh Tawar",
+      "quantity": 2,
+      "unit_price": 4000,
+      "amount": 8000
+     },
+     {
+      "description": "Fu Yung Hai",
+      "quantity": 1,
+      "unit_price": 65000,
+      "amount": 65000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-019.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 56000.0,
+    "tax": 5600.0,
+    "total": 61600.0,
+    "line_items": [
+     {
+      "description": "PKT AYAM",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 33000.0
+     },
+     {
+      "description": "GULAI OTAK",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 23000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "PKT AYAM",
+    "date": null,
+    "subtotal": 56000,
+    "tax": 5600,
+    "total": 61600,
+    "line_items": [
+     {
+      "description": "PKT AYAM",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 33000
+     },
+     {
+      "description": "GULAI OTAK",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 23000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 56000,
+    "tax": 5600,
+    "total": 61600,
+    "line_items": [
+     {
+      "description": "PKT AYAM",
+      "quantity": null,
+      "unit_price": 33000,
+      "amount": 33000
+     },
+     {
+      "description": "GULAI OTAK",
+      "quantity": null,
+      "unit_price": 23000,
+      "amount": 23000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-020.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 369000.0,
+    "tax": 38745.0,
+    "total": 426195.0,
+    "line_items": [
+     {
+      "description": "SAMGYOPSAL",
+      "quantity": 2.0,
+      "unit_price": null,
+      "amount": 194000.0
+     },
+     {
+      "description": "SUL LUNG TANG",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 75000.0
+     },
+     {
+      "description": "MAKOLI",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 100000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "SAMGYOPSAL",
+    "date": null,
+    "subtotal": 369000,
+    "tax": 38745,
+    "total": 426195,
+    "line_items": [
+     {
+      "description": "SAMGYOPSAL",
+      "quantity": 2,
+      "unit_price": null,
+      "amount": 194000
+     },
+     {
+      "description": "SUL LUNG TANG",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 75000
+     },
+     {
+      "description": "MAKOLI",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 100000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": "SAMGYOPSAL",
+    "date": null,
+    "subtotal": 369000,
+    "tax": 38745,
+    "total": 426195,
+    "line_items": [
+     {
+      "description": "SUL LUNG TANG",
+      "quantity": 1,
+      "unit_price": 75000,
+      "amount": 75000
+     },
+     {
+      "description": "MAKOLI",
+      "quantity": 1,
+      "unit_price": 100000,
+      "amount": 100000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-021.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 132636.0,
+    "tax": 13264.0,
+    "total": 145900.0,
+    "line_items": [
+     {
+      "description": "COLD OCHA",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 10909.0
+     },
+     {
+      "description": "BCA PROMO",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 54455.0
+     },
+     {
+      "description": "SKEWERED SHUMAI",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 12727.0
+     },
+     {
+      "description": "SKEWERED TOFU ROLL",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 12727.0
+     },
+     {
+      "description": "EBI TEMPURA",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 13636.0
+     },
+     {
+      "description": "KITSUNE UDON (KIDS)",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 28182.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "COLD OCHA",
+    "date": null,
+    "subtotal": 132636,
+    "tax": 13264,
+    "total": 145900,
+    "line_items": [
+     {
+      "description": "BCA PROMO",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 54455
+     },
+     {
+      "description": "ABURA UDON SPICY",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "KAKE UDON",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 0
+     },
+     {
+      "description": "SKEWERED SHUMAI",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 12727
+     },
+     {
+      "description": "SKEWERED TOFU ROLL",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 12727
+     },
+     {
+      "description": "EBI TEMPURA",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 13636
+     },
+     {
+      "description": "KITSUNE UDON (KIDS)",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 28182
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 132636,
+    "tax": 13264,
+    "total": 145900,
+    "line_items": [
+     {
+      "description": "COLD OCHA",
+      "quantity": 1,
+      "unit_price": 10909,
+      "amount": 10909
+     },
+     {
+      "description": "BCA PROMO",
+      "quantity": 1,
+      "unit_price": 54455,
+      "amount": 54455
+     },
+     {
+      "description": "ABURA UDON SPICY",
+      "quantity": 1,
+      "unit_price": 0,
+      "amount": 0
+     },
+     {
+      "description": "KAKE UDON",
+      "quantity": 1,
+      "unit_price": 0,
+      "amount": 0
+     },
+     {
+      "description": "SKEWERED SHUMAI",
+      "quantity": 1,
+      "unit_price": 12727,
+      "amount": 12727
+     },
+     {
+      "description": "SKEWERED TOFU ROLL",
+      "quantity": 1,
+      "unit_price": 12727,
+      "amount": 12727
+     },
+     {
+      "description": "EBI TEMPURA",
+      "quantity": 1,
+      "unit_price": 13636,
+      "amount": 13636
+     },
+     {
+      "description": "KITSUNE UDON (KIDS)",
+      "quantity": 1,
+      "unit_price": 28182,
+      "amount": 28182
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-022.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 28636.0,
+    "tax": 2864.0,
+    "total": 31500.0,
+    "line_items": [
+     {
+      "description": "Kupon 3",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 28636.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 28636,
+    "tax": 2864,
+    "total": 31500,
+    "line_items": []
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 28636,
+    "tax": 2864,
+    "total": 31500,
+    "line_items": []
+   }
+  },
+  {
+   "file": "cord-test-023.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 85500.0,
+    "tax": 18126.0,
+    "total": 113886.0,
+    "line_items": [
+     {
+      "description": "SALMON PESTO",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 85500.0
+     },
+     {
+      "description": "SALMON PESTO",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 85500.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 85500,
+    "tax": 18126,
+    "total": 113886,
+    "line_items": [
+     {
+      "description": "SALMON PESTO",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 85500
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 85500,
+    "tax": 18126,
+    "total": 113886,
+    "line_items": [
+     {
+      "description": "SALMON PESTO",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 85500
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-024.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 24000.0,
+    "tax": null,
+    "total": 24000.0,
+    "line_items": [
+     {
+      "description": "THAI ICED GREEN TEA",
+      "quantity": 1.0,
+      "unit_price": 24000.0,
+      "amount": 24000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "THAI ICED GREEN TEA",
+    "date": null,
+    "subtotal": 24000,
+    "tax": null,
+    "total": 24000,
+    "line_items": []
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 24000,
+    "tax": null,
+    "total": 24000,
+    "line_items": [
+     {
+      "description": "THAI ICED GREEN TEA",
+      "quantity": 1,
+      "unit_price": 24000,
+      "amount": 24000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-025.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 117500.0,
+    "tax": 19557.0,
+    "total": 148127.0,
+    "line_items": [
+     {
+      "description": "GRILLED BABY POTATO (R",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 50500.0
+     },
+     {
+      "description": "HOT TUNA",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 67000.0
+     },
+     {
+      "description": "HOT TUNA",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 67000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 117500,
+    "tax": 19557,
+    "total": 148127,
+    "line_items": [
+     {
+      "description": "GRILLED BABY POTATO (R",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 50500
+     },
+     {
+      "description": "HOT TUNA",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 67000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 117500,
+    "tax": 19557,
+    "total": 148127,
+    "line_items": [
+     {
+      "description": "GRILLED BABY POTATO (R",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 50500
+     },
+     {
+      "description": "HOT TUNA",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 67000
+     },
+     {
+      "description": "HOT TUNA",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 67000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-026.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 85000.0,
+    "tax": 8500.0,
+    "total": 93500.0,
+    "line_items": [
+     {
+      "description": "Ash Chick Sambal Matah",
+      "quantity": 5.0,
+      "unit_price": null,
+      "amount": 75000.0
+     },
+     {
+      "description": "Jamur Goreng",
+      "quantity": 2.0,
+      "unit_price": null,
+      "amount": 10000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "Ash Chick Sambal Matah",
+    "date": null,
+    "subtotal": 85000,
+    "tax": 8500,
+    "total": 93500,
+    "line_items": [
+     {
+      "description": "Jamur Goreng 2",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 10000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 85000,
+    "tax": 8500,
+    "total": 93500,
+    "line_items": [
+     {
+      "description": "Ash Chick Sambal Matah",
+      "quantity": 1,
+      "unit_price": 75000,
+      "amount": 75000
+     },
+     {
+      "description": "Jamur Goreng 2",
+      "quantity": 1,
+      "unit_price": 10000,
+      "amount": 10000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-027.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 54000.0,
+    "line_items": [
+     {
+      "description": "TWIST DONUT",
+      "quantity": 2.0,
+      "unit_price": null,
+      "amount": 18000.0
+     },
+     {
+      "description": "BANANA DONUT",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 11000.0
+     },
+     {
+      "description": "CREAMCHEESE BREAD",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 13000.0
+     },
+     {
+      "description": "FRANKFRUT SAUSAGE ROLL",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 12000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "2 TWIST DONUT",
+    "date": null,
+    "subtotal": 5000,
+    "tax": null,
+    "total": 104000,
+    "line_items": [
+     {
+      "description": "BANANA DONUT",
+      "quantity": 1,
+      "unit_price": 11000,
+      "amount": 11000
+     },
+     {
+      "description": "CREAMCHEESE BREAD",
+      "quantity": 1,
+      "unit_price": 13000,
+      "amount": 13000
+     },
+     {
+      "description": "FRANKFRUT SAUSAGE ROLL",
+      "quantity": 1,
+      "unit_price": 12000,
+      "amount": 12000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 5000,
+    "line_items": [
+     {
+      "description": "TWIST DONUT",
+      "quantity": 2,
+      "unit_price": null,
+      "amount": 18000
+     },
+     {
+      "description": "BANANA DONUT",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 11000
+     },
+     {
+      "description": "CREAMCHEESE BREAD",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 13000
+     },
+     {
+      "description": "FRANKFRUT SAUSAGE ROLL",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 12000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-028.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 40000.0,
+    "tax": null,
+    "total": 40000.0,
+    "line_items": [
+     {
+      "description": "XXL Crispy Chicken",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 40000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "XOXL Crispy Chicken",
+    "date": null,
+    "subtotal": 40000,
+    "tax": null,
+    "total": 40,
+    "line_items": [
+     {
+      "description": "Sedang",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 40000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 40000,
+    "tax": null,
+    "total": 40,
+    "line_items": [
+     {
+      "description": "XOXL Crispy Chicken - Sedang",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 40000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-029.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": null,
+    "line_items": [
+     {
+      "description": "Popcorn Salt (S)",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 20000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 20000,
+    "tax": null,
+    "total": 20000,
+    "line_items": [
+     {
+      "description": "Popcorn Salt (S)",
+      "quantity": null,
+      "unit_price": 20000,
+      "amount": 20000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 20000,
+    "line_items": [
+     {
+      "description": "Popcorn Salt (S)",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 20000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-030.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 561800.0,
+    "tax": 60394.0,
+    "total": 664329.0,
+    "line_items": [
+     {
+      "description": "XLB Org Pork 10x",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 78000.0
+     },
+     {
+      "description": "Sicito Babi",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 65000.0
+     },
+     {
+      "description": "Hotplate Tahu",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 58000.0
+     },
+     {
+      "description": "DF Fish Fillet Garlc",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 108000.0
+     },
+     {
+      "description": "LM Pork Belly",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 88000.0
+     },
+     {
+      "description": "Siew Mai",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 38800.0
+     },
+     {
+      "description": "Kwan Yin Cup",
+      "quantity": 5.0,
+      "unit_price": null,
+      "amount": 50000.0
+     },
+     {
+      "description": "Herbal Jelly",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 38000.0
+     },
+     {
+      "description": "Onde-Onde",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 38000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 561800,
+    "tax": 60394,
+    "total": 664329,
+    "line_items": [
+     {
+      "description": "XLB Org Park 10x",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 78000
+     },
+     {
+      "description": "Sicito Babi",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 65000
+     },
+     {
+      "description": "Hotplate Tahu",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 58000
+     },
+     {
+      "description": "DF Fish Fillet Garlc",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 108000
+     },
+     {
+      "description": "LM Pork Belly",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 88000
+     },
+     {
+      "description": "Siew Mai",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 38800
+     },
+     {
+      "description": "Kwan Yin Cup",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 50000
+     },
+     {
+      "description": "Herbal Jelly",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 38000
+     },
+     {
+      "description": "Onde-Onde",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 38000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 561800,
+    "tax": 102529,
+    "total": 664329,
+    "line_items": [
+     {
+      "description": "XLB Org Park 10x",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 78000
+     },
+     {
+      "description": "Sicito Babi",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 65000
+     },
+     {
+      "description": "Hotplate Tahu",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 58000
+     },
+     {
+      "description": "DF Fish Fillet Garlc",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 108000
+     },
+     {
+      "description": "LM Pork Belly",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 88000
+     },
+     {
+      "description": "Siew Mai",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 38800
+     },
+     {
+      "description": "Kwan Yin Cup",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 50000
+     },
+     {
+      "description": "Herbal Jelly",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 38000
+     },
+     {
+      "description": "Onde-Onde",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 38000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-031.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": null,
+    "line_items": [
+     {
+      "description": "LUNCH BOX 3P SET W/RED BAG & SP00 N.",
+      "quantity": 8.0,
+      "unit_price": 243000.0,
+      "amount": 1944000.0
+     },
+     {
+      "description": "RICE CASE 7L W/CUP",
+      "quantity": 5.0,
+      "unit_price": 195000.0,
+      "amount": 975000.0
+     },
+     {
+      "description": "LUNCH BOX 3P SET W/BLACK BAG & SP OON",
+      "quantity": 4.0,
+      "unit_price": 243000.0,
+      "amount": 972000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": null,
+    "line_items": [
+     {
+      "description": "HPL754DR LUNCH BOX 3P SET W/RED BAG & SPOD",
+      "quantity": 8,
+      "unit_price": 243000,
+      "amount": 1944000
+     },
+     {
+      "description": "PL500 RICE CASE 7L W/CUP",
+      "quantity": 20,
+      "unit_price": 195000,
+      "amount": 975000
+     },
+     {
+      "description": "L754BB LUNCH BOX 3P SET H/BLACK BAG & SP",
+      "quantity": null,
+      "unit_price": 243000,
+      "amount": 972000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": null,
+    "line_items": [
+     {
+      "description": "HPL754DR LUNCH BOX 3P SET W/RED BAG & SPOD",
+      "quantity": 8,
+      "unit_price": 243000,
+      "amount": 1944000
+     },
+     {
+      "description": "DISKON:(20X)",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 1555200
+     },
+     {
+      "description": "PL500 RICE CASE 7L W/CUP",
+      "quantity": 20,
+      "unit_price": 195000,
+      "amount": 780000
+     },
+     {
+      "description": "L754BB LUNCH BOX 3P SET H/BLACK BAG & SP",
+      "quantity": null,
+      "unit_price": 243000,
+      "amount": 777600
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-032.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 68000.0,
+    "line_items": [
+     {
+      "description": "Snack Lestari All",
+      "quantity": 2.0,
+      "unit_price": 27000.0,
+      "amount": 54000.0
+     },
+     {
+      "description": "Bakery Aneka Sisir Banana,Pizza,yoko,Mar mer,Daging,abon,keju,cokelat,dll",
+      "quantity": 2.0,
+      "unit_price": 7000.0,
+      "amount": 14000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "Shack Lestari All",
+    "date": null,
+    "subtotal": 54000,
+    "tax": null,
+    "total": 68000,
+    "line_items": [
+     {
+      "description": "Bakery Aneka Sisir banana,Pizza,yoko,Marmer,Daging,abon,keju,cokelat,dll",
+      "quantity": 27000,
+      "unit_price": null,
+      "amount": 14000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": "Shack Lestari All",
+    "date": null,
+    "subtotal": 68000,
+    "tax": null,
+    "total": 100000,
+    "line_items": [
+     {
+      "description": "Bakery Aneka Sisir banana,Pizza,yoko,Marmer,Daging,abon,keju,cokelat,dll",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 32000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-033.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 316017.0,
+    "tax": null,
+    "total": 365000.0,
+    "line_items": [
+     {
+      "description": "Chicken Maryland",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 47619.0
+     },
+     {
+      "description": "Cappucino (Hot/Iced)",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 30303.0
+     },
+     {
+      "description": "Naga Lychee Juice",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 34632.0
+     },
+     {
+      "description": "Cafe Latte",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 30303.0
+     },
+     {
+      "description": "Hot Chocolate Marshmallo",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 30303.0
+     },
+     {
+      "description": "Chicken Cesar Salad",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 43290.0
+     },
+     {
+      "description": "Mineral Water",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 12987.0
+     },
+     {
+      "description": "Mineral Water",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 12987.0
+     },
+     {
+      "description": "Lychee/Peach/Lemon/Mango",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 25974.0
+     },
+     {
+      "description": "Chicken Maryland",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 47619.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 316017,
+    "tax": 48982.68,
+    "total": 365000,
+    "line_items": [
+     {
+      "description": "Chicken Maryland",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 47619
+     },
+     {
+      "description": "Cappucino (Hot/Iced)",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 30303
+     },
+     {
+      "description": "Naga Lychee Juice",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 34632
+     },
+     {
+      "description": "Cafe Latte",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 30303
+     },
+     {
+      "description": "Hot Chocolate Marshmallo",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 30303
+     },
+     {
+      "description": "Chicken Cesar Salad",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 43290
+     },
+     {
+      "description": "Mineral Water",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 12987
+     },
+     {
+      "description": "Mineral Water",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 12987
+     },
+     {
+      "description": "Lychee/Peach/Lemon/Mango",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 25974
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 316017,
+    "tax": 48982.68,
+    "total": 365000,
+    "line_items": [
+     {
+      "description": "Chicken Maryland",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 47619
+     },
+     {
+      "description": "Cappucino (Hot/Iced)",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 30303
+     },
+     {
+      "description": "Naga Lychee Juice",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 34632
+     },
+     {
+      "description": "Cafe Latte",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 30303
+     },
+     {
+      "description": "Hot Chocolate Marshmallo",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 30303
+     },
+     {
+      "description": "Chicken Cesar Salad",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 43290
+     },
+     {
+      "description": "Mineral Water",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 12987
+     },
+     {
+      "description": "Mineral Water",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 12987
+     },
+     {
+      "description": "Lychee/Peach/Lemon/Mango",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 25974
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-034.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 15000.0,
+    "tax": 1500.0,
+    "total": 16500.0,
+    "line_items": [
+     {
+      "description": "Chicken HCC. 1Pcs",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 15000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": "Chicken HCC",
+    "date": null,
+    "subtotal": 15000,
+    "tax": 1500,
+    "total": 16500,
+    "line_items": [
+     {
+      "description": "Chicken HCC, 1Pcs",
+      "quantity": 1,
+      "unit_price": 15000,
+      "amount": 15000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 15000,
+    "tax": 1500,
+    "total": 16500,
+    "line_items": [
+     {
+      "description": "Chicken HCC, 1Pcs",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 15000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-035.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 165000.0,
+    "tax": 15000.0,
+    "total": 165000.0,
+    "line_items": [
+     {
+      "description": "Cheese Tart",
+      "quantity": 6.0,
+      "unit_price": null,
+      "amount": 165000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 165000,
+    "tax": 15000,
+    "total": 165000,
+    "line_items": [
+     {
+      "description": "6 Pcs Cheese Tart",
+      "quantity": null,
+      "unit_price": null,
+      "amount": 165000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 165000,
+    "tax": 15000,
+    "total": 165000,
+    "line_items": [
+     {
+      "description": "Cheese Tart",
+      "quantity": 6,
+      "unit_price": 165000,
+      "amount": 165000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-036.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 30000.0,
+    "line_items": [
+     {
+      "description": "Combo 1",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 30000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 30000,
+    "tax": null,
+    "total": 30000,
+    "line_items": []
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 30000,
+    "line_items": [
+     {
+      "description": "Combo1",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 30000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-037.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 88000.0,
+    "line_items": [
+     {
+      "description": "Lemon Tea (L).",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 25000.0
+     },
+     {
+      "description": "Mike & Ike Original",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 28000.0
+     },
+     {
+      "description": "Mike & Berry",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 28000.0
+     },
+     {
+      "description": "Roti Keju Manis.",
+      "quantity": 1.0,
+      "unit_price": null,
+      "amount": 7000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 88000,
+    "tax": null,
+    "total": 88000,
+    "line_items": [
+     {
+      "description": "Lemon Tea (L)",
+      "quantity": 1,
+      "unit_price": 25000,
+      "amount": 25000
+     },
+     {
+      "description": "Mike & Ike Original",
+      "quantity": 1,
+      "unit_price": 28000,
+      "amount": 28000
+     },
+     {
+      "description": "Mike & Berry",
+      "quantity": 1,
+      "unit_price": 28000,
+      "amount": 28000
+     },
+     {
+      "description": "Roti Keju Manis.",
+      "quantity": 1,
+      "unit_price": 7000,
+      "amount": 7000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 88000,
+    "line_items": [
+     {
+      "description": "Lemon Tea (L)",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 25000
+     },
+     {
+      "description": "Mike & Ike Original",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 28000
+     },
+     {
+      "description": "Mike & Berry",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 28000
+     },
+     {
+      "description": "Roti Keju Manis.",
+      "quantity": 1,
+      "unit_price": null,
+      "amount": 7000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-038.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 40000.0,
+    "line_items": [
+     {
+      "description": "S-Bubble Milk Tea",
+      "quantity": 1.0,
+      "unit_price": 20000.0,
+      "amount": 20000.0
+     },
+     {
+      "description": "S-Caramel Milk Tea",
+      "quantity": 1.0,
+      "unit_price": 20000.0,
+      "amount": 20000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 40000,
+    "tax": null,
+    "total": 40000,
+    "line_items": [
+     {
+      "description": "S-Bubble Milk Tea",
+      "quantity": 1,
+      "unit_price": 20000,
+      "amount": 20000
+     },
+     {
+      "description": "S-Caramel Milk Tea",
+      "quantity": 1,
+      "unit_price": 20000,
+      "amount": 20000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 40000,
+    "tax": null,
+    "total": 40000,
+    "line_items": [
+     {
+      "description": "S-Bubble Milk Tea",
+      "quantity": 1,
+      "unit_price": 20000,
+      "amount": 20000
+     },
+     {
+      "description": "S-Caramel Milk Tea",
+      "quantity": 1,
+      "unit_price": 20000,
+      "amount": 20000
+     }
+    ]
+   }
+  },
+  {
+   "file": "cord-test-039.png",
+   "want": {
+    "merchant": null,
+    "date": null,
+    "subtotal": null,
+    "tax": null,
+    "total": 63000.0,
+    "line_items": [
+     {
+      "description": "COPIA 1 /GB",
+      "quantity": 1.0,
+      "unit_price": 45000.0,
+      "amount": 45000.0
+     },
+     {
+      "description": "PLASTIC BAG RED CENTRAL SI",
+      "quantity": 1.0,
+      "unit_price": 0.0,
+      "amount": 0.0
+     },
+     {
+      "description": "COPIA 1 /GB",
+      "quantity": 1.0,
+      "unit_price": 18000.0,
+      "amount": 18000.0
+     }
+    ]
+   },
+   "alone": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 45000,
+    "tax": null,
+    "total": 63000,
+    "line_items": [
+     {
+      "description": "PLASTIC BAG RED CENTRAL SI",
+      "quantity": 1,
+      "unit_price": 0,
+      "amount": 0
+     },
+     {
+      "description": "COPIA 1 /GB",
+      "quantity": 18000,
+      "unit_price": null,
+      "amount": 18000
+     }
+    ]
+   },
+   "with_examples": {
+    "merchant": null,
+    "date": null,
+    "subtotal": 45000,
+    "tax": null,
+    "total": 63000,
+    "line_items": [
+     {
+      "description": "COPIA 1 /GB",
+      "quantity": 1,
+      "unit_price": 45000,
+      "amount": 45000
+     },
+     {
+      "description": "PLASTIC BAG RED CENTRAL SI",
+      "quantity": 1,
+      "unit_price": 0,
+      "amount": 0
+     }
+    ]
+   }
+  }
+ ]
+}

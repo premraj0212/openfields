@@ -1,0 +1,24 @@
+{
+ "model": "qwen3.5:4b",
+ "dataset": "invoices",
+ "split": "test",
+ "documents": 40,
+ "field_accuracy": 1.0,
+ "fields": {
+  "vendor": "40/40",
+  "customer": "40/40",
+  "invoice_number": "40/40",
+  "invoice_date": "40/40",
+  "due_date": "40/40",
+  "currency": "40/40",
+  "subtotal": "40/40",
+  "tax": "40/40",
+  "total": "40/40"
+ },
+ "line_item_f1": 1.0,
+ "wrong_values_flagged": "0/0",
+ "errors": 0,
+ "median_seconds": 10.5,
+ "failures": [],
+ "machine": "Darwin arm64"
+}

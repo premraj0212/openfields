@@ -1,0 +1,60 @@
+{
+ "model": "gemma4:latest",
+ "dataset": "invoices",
+ "split": "test",
+ "documents": 40,
+ "field_accuracy": 0.9861,
+ "fields": {
+  "vendor": "40/40",
+  "customer": "40/40",
+  "invoice_number": "38/40",
+  "invoice_date": "37/40",
+  "due_date": "40/40",
+  "currency": "40/40",
+  "subtotal": "40/40",
+  "tax": "40/40",
+  "total": "40/40"
+ },
+ "line_item_f1": 1.0,
+ "wrong_values_flagged": "0/5",
+ "errors": 0,
+ "median_seconds": 13.1,
+ "failures": [
+  {
+   "file": "invoice-13.jpg",
+   "field": "invoice_date",
+   "want": "2026-03-02",
+   "got": "2026-02-03",
+   "flagged": false
+  },
+  {
+   "file": "invoice-20.pdf",
+   "field": "invoice_number",
+   "want": "2026/24166",
+   "got": "24166",
+   "flagged": false
+  },
+  {
+   "file": "invoice-22.pdf",
+   "field": "invoice_date",
+   "want": "2026-09-01",
+   "got": "2026-01-09",
+   "flagged": false
+  },
+  {
+   "file": "invoice-25.jpg",
+   "field": "invoice_date",
+   "want": "2026-05-12",
+   "got": "2026-12-05",
+   "flagged": false
+  },
+  {
+   "file": "invoice-29.jpg",
+   "field": "invoice_number",
+   "want": "2026/53206",
+   "got": "53206",
+   "flagged": false
+  }
+ ],
+ "machine": "Darwin arm64"
+}
