@@ -1,12 +1,15 @@
 import io
 import json
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from PIL import Image
 from reportlab.pdfgen import canvas
 
 from docloop.pipeline.extract import extract
-from docloop.pipeline.read import Document, UnreadableDocument, read_document
+from docloop.pipeline.read import Document, UnreadableDocument, read_document, render_page
 from tests.test_fields_prompt import FIELDS, line
 
 
@@ -96,3 +99,40 @@ def test_two_bad_replies_go_to_review_not_crash():
 def test_blank_document_skips_the_model():
     r = extract(Document(lines=[], pages_read=1, pages_total=1), FIELDS, FakeLLM())
     assert r.needs_review and "No text" in r.error
+
+
+def test_reading_and_showing_pdfs_at_the_same_time_does_not_crash():
+    """PDFium is not thread-safe. In a separate process, because a failure kills the interpreter."""
+    code = """
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from docloop.pipeline.read import read_document, render_page
+path = sys.argv[1]
+with ThreadPoolExecutor(6) as pool:
+    jobs = [pool.submit(read_document, path, None) for _ in range(15)]
+    jobs += [pool.submit(render_page, path, 0) for _ in range(45)]
+    for job in jobs:
+        job.result()
+"""
+    sample = Path(__file__).parent.parent / "samples" / "invoice-00.pdf"
+    done = subprocess.run([sys.executable, "-c", code, str(sample)], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-2000:]
+
+
+def test_ocr_does_not_block_other_pdf_work(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from reportlab.pdfgen.canvas import Canvas
+
+    blank = tmp_path / "blank.pdf"
+    canvas = Canvas(str(blank))
+    canvas.showPage()
+    canvas.save()
+
+    class ShowsAPageMeanwhile:
+        def read(self, image, page):
+            with ThreadPoolExecutor(1) as pool:
+                pool.submit(render_page, blank, 0).result(timeout=5)
+            return []
+
+    assert read_document(blank, ShowsAPageMeanwhile()).pages_read == 1

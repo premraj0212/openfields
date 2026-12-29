@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 from typing import Protocol
 
@@ -19,6 +20,7 @@ MAX_OVERLAP = 0.1
 MIN_INK = 0.05  # share of a text box that must carry visible ink
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"}
 IMAGE_FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP")
+PDFIUM = threading.Lock()  # PDFium crashes the whole process if two threads use it at once
 
 
 class UnreadableDocument(ValueError):
@@ -55,12 +57,21 @@ def read_document(path: str | Path, ocr: OCREngine, max_pages: int = 10) -> Docu
     lines: list[Line] = []
     try:
         if path.suffix.lower() == ".pdf":
-            with pdfium.PdfDocument(path) as pdf:
+            with PDFIUM:
+                pdf = pdfium.PdfDocument(path)
                 total = len(pdf)
+            try:
                 for i in range(min(total, max_pages)):
-                    page = pdf[i]
-                    found = _embedded_lines(page, i)
-                    lines += found if _usable(found) else ocr.read(_render(page), i)
+                    with PDFIUM:
+                        page = pdf[i]
+                        found = _embedded_lines(page, i)
+                        scan = None if _usable(found) else _render(page)
+                        page.close()
+                    # OCR takes seconds, so it runs without holding up other PDF work
+                    lines += found if scan is None else ocr.read(scan, i)
+            finally:
+                with PDFIUM:
+                    pdf.close()
         elif path.suffix.lower() in IMAGE_SUFFIXES:
             with Image.open(path, formats=IMAGE_FORMATS) as im:
                 total = getattr(im, "n_frames", 1)
@@ -87,7 +98,7 @@ def render_page(path: str | Path, page: int, dpi: int = 130) -> Image.Image:
         raise UnreadableDocument("No such page")
     try:
         if path.suffix.lower() == ".pdf":
-            with pdfium.PdfDocument(path) as pdf:
+            with PDFIUM, pdfium.PdfDocument(path) as pdf:
                 return _render(pdf[page], dpi)
         with Image.open(path, formats=IMAGE_FORMATS) as im:
             im.seek(page)
