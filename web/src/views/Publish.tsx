@@ -44,9 +44,9 @@ export function Publish({ project }: { project: Project }) {
         <button className="btn btn-main mt-5" disabled={act.busy} onClick={() => act.run(async () => { await api(`${base}/versions`, "POST", { examples }); await versions.load(); })}>{live ? "Publish a new version" : "Publish"}</button>
         <Problem>{act.error ?? versions.error}</Problem>
         {!!versions.data?.length && (
-          <div className="overflow-x-auto mt-5 -mx-5 -mb-5 border-t border-line"><table className="table"><thead><tr><th>Version</th><th>Published</th><th>Model</th><th>Examples</th><th /></tr></thead>
+          <div className="overflow-x-auto mt-5 -mx-5 -mb-5 border-t border-line"><table className="table"><thead><tr><th>Version</th><th>Published</th><th>Examples</th><th /></tr></thead>
             <tbody>{versions.data.map((v) => (
-              <tr key={v.number}><td><b>{v.number}</b></td><td className="whitespace-nowrap">{when(v.created)}</td><td>{v.model.replace(/^\w+\//, "")}</td><td>{v.examples}</td>
+              <tr key={v.number}><td><b>{v.number}</b></td><td><span className="whitespace-nowrap">{when(v.created)}</span><span className="block text-sm text-soft break-all">{v.model.replace(/^\w+\//, "")}</span></td><td>{v.examples}</td>
                 <td className="text-right">{v.active ? <span className="pill bg-done-soft text-done">Live</span> : <button className="link" onClick={() => act.run(async () => { await api(`${base}/versions/${v.number}/activate`, "POST"); await versions.load(); })}>Make live</button>}</td></tr>))}
             </tbody></table></div>
         )}
