@@ -9,6 +9,8 @@ services:
     environment:
       DOCLOOP_PASSWORD: ${DOCLOOP_PASSWORD:?Set DOCLOOP_PASSWORD first}
       DOCLOOP_OLLAMA_URL: ${DOCLOOP_OLLAMA_URL:-http://ollama:11434}
+      DOCLOOP_OPENAI_URL: ${DOCLOOP_OPENAI_URL:-}
+      DOCLOOP_OPENAI_KEY: ${DOCLOOP_OPENAI_KEY:-}
     volumes: ["docloop:/data"]
   ollama: # reachable by docloop only, not from the computer or the network
     build:

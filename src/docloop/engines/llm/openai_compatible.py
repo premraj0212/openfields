@@ -23,6 +23,8 @@ class OpenAICompatible:
             "messages": messages,
             "temperature": 0,
             "max_tokens": 4096,
+            # Read by mlx_lm.server, vLLM and llama.cpp; thinking models are slow without it.
+            "chat_template_kwargs": {"enable_thinking": False},
             # Servers without schema support ignore this; replies are validated either way.
             "response_format": {
                 "type": "json_schema",
@@ -32,7 +34,7 @@ class OpenAICompatible:
         try:
             r = self._http.post(f"{self.url}/chat/completions", json=body)
             r.raise_for_status()
-            return r.json()["choices"][0]["message"]["content"] or ""
+            content = r.json()["choices"][0]["message"]["content"]
         except httpx.HTTPStatusError as e:
             detail = f"{e.response.status_code}: {e.response.text[:300]}"
             raise LLMError(f"Model server error {detail}") from e
@@ -40,3 +42,6 @@ class OpenAICompatible:
             raise LLMError(f"Cannot reach the model server at {self.url}") from e
         except (KeyError, IndexError, ValueError, TypeError) as e:
             raise LLMError("The model server sent an unexpected reply") from e
+        if not content:
+            raise LLMError("The model server replied without an answer")
+        return content
