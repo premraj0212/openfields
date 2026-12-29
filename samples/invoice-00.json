@@ -1,0 +1,25 @@
+{
+  "vendor": "Sunrise Catering LLC",
+  "customer": "Orchard Hotels",
+  "invoice_number": "INV-32544",
+  "invoice_date": "2026-09-17",
+  "due_date": "2026-10-01",
+  "currency": "EUR",
+  "subtotal": 919.06,
+  "tax": 45.95,
+  "total": 965.01,
+  "line_items": [
+    {
+      "description": "Torque wrench 1/2in",
+      "quantity": 2,
+      "unit_price": 36.62,
+      "amount": 73.24
+    },
+    {
+      "description": "Steel bolts M8 box",
+      "quantity": 18,
+      "unit_price": 46.99,
+      "amount": 845.82
+    }
+  ]
+}

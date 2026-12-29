@@ -1,0 +1,25 @@
+{
+  "vendor": "Tidal Print Works",
+  "customer": "Pinecrest Builders",
+  "invoice_number": "F10012",
+  "invoice_date": "2026-06-24",
+  "due_date": "2026-08-08",
+  "currency": "EUR",
+  "subtotal": 2026.08,
+  "tax": 303.91,
+  "total": 2329.99,
+  "line_items": [
+    {
+      "description": "Lunch platter, large",
+      "quantity": 2,
+      "unit_price": 461.85,
+      "amount": 923.7
+    },
+    {
+      "description": "Torque wrench 1/2in",
+      "quantity": 3,
+      "unit_price": 367.46,
+      "amount": 1102.38
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "vendor": "Blue Harbour Logistics Ltd",
+  "customer": "Hollis & Reed LLP",
+  "invoice_number": "F53644",
+  "invoice_date": "2026-07-23",
+  "due_date": "2026-08-22",
+  "currency": "USD",
+  "subtotal": 10280.46,
+  "tax": 1336.46,
+  "total": 11616.92,
+  "line_items": [
+    {
+      "description": "Poster print A1",
+      "quantity": 13,
+      "unit_price": 426.01,
+      "amount": 5538.13
+    },
+    {
+      "description": "Network cable 5m",
+      "quantity": 12,
+      "unit_price": 12.79,
+      "amount": 153.48
+    },
+    {
+      "description": "Cold storage, weekly",
+      "quantity": 15,
+      "unit_price": 171.91,
+      "amount": 2578.65
+    },
+    {
+      "description": "Lunch platter, large",
+      "quantity": 20,
+      "unit_price": 57.97,
+      "amount": 1159.4
+    },
+    {
+      "description": "Steel bolts M8 box",
+      "quantity": 2,
+      "unit_price": 106.3,
+      "amount": 212.6
+    },
+    {
+      "description": "On-site support (hours)",
+      "quantity": 10,
+      "unit_price": 63.82,
+      "amount": 638.2
+    }
+  ]
+}

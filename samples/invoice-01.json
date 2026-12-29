@@ -1,0 +1,49 @@
+{
+  "vendor": "Blue Harbour Logistics Ltd",
+  "customer": "Pinecrest Builders",
+  "invoice_number": "INV-82134",
+  "invoice_date": "2026-07-10",
+  "due_date": "2026-08-24",
+  "currency": "USD",
+  "subtotal": 12550.47,
+  "tax": 1631.56,
+  "total": 14182.03,
+  "line_items": [
+    {
+      "description": "Steel bolts M8 box",
+      "quantity": 2,
+      "unit_price": 268.09,
+      "amount": 536.18
+    },
+    {
+      "description": "Cold storage, weekly",
+      "quantity": 5,
+      "unit_price": 140.43,
+      "amount": 702.15
+    },
+    {
+      "description": "A4 copy paper 80gsm",
+      "quantity": 5,
+      "unit_price": 260.45,
+      "amount": 1302.25
+    },
+    {
+      "description": "Torque wrench 1/2in",
+      "quantity": 19,
+      "unit_price": 149.45,
+      "amount": 2839.55
+    },
+    {
+      "description": "Poster print A1",
+      "quantity": 22,
+      "unit_price": 88.39,
+      "amount": 1944.58
+    },
+    {
+      "description": "Toner cartridge black",
+      "quantity": 19,
+      "unit_price": 275.04,
+      "amount": 5225.76
+    }
+  ]
+}

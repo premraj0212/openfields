@@ -1,0 +1,55 @@
+{
+  "vendor": "Northwind Paper Co.",
+  "customer": "Orchard Hotels",
+  "invoice_number": "F53175",
+  "invoice_date": "2026-09-21",
+  "due_date": null,
+  "currency": "CAD",
+  "subtotal": 13819.92,
+  "tax": 1796.59,
+  "total": 15616.51,
+  "line_items": [
+    {
+      "description": "Business cards, 500 pcs",
+      "quantity": 3,
+      "unit_price": 86.23,
+      "amount": 258.69
+    },
+    {
+      "description": "Network cable 5m",
+      "quantity": 8,
+      "unit_price": 316.77,
+      "amount": 2534.16
+    },
+    {
+      "description": "Torque wrench 1/2in",
+      "quantity": 1,
+      "unit_price": 233.81,
+      "amount": 233.81
+    },
+    {
+      "description": "On-site support (hours)",
+      "quantity": 19,
+      "unit_price": 89.16,
+      "amount": 1694.04
+    },
+    {
+      "description": "Cold storage, weekly",
+      "quantity": 10,
+      "unit_price": 3.96,
+      "amount": 39.6
+    },
+    {
+      "description": "Toner cartridge black",
+      "quantity": 14,
+      "unit_price": 257.53,
+      "amount": 3605.42
+    },
+    {
+      "description": "Lunch platter, large",
+      "quantity": 20,
+      "unit_price": 272.71,
+      "amount": 5454.2
+    }
+  ]
+}

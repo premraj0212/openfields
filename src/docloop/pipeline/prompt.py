@@ -1,0 +1,75 @@
+"""Build the model's input. Live extraction and training export both use this module."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from docloop.pipeline.read import Line
+from docloop.projects.fields import FieldDef
+
+PAGE_COLUMNS = 100
+
+INSTRUCTION = """Extract the fields below from the document text and return JSON.
+
+Rules:
+- Use only what the document says. If a value is not there, return null.
+- Dates: YYYY-MM-DD.
+- Numbers: plain digits with a dot for decimals, no currency signs or thousands separators.
+- Copy text as printed.
+
+Fields:
+"""
+
+
+def build_messages(
+    fields: list[FieldDef], text: str, examples: list[tuple[str, dict[str, Any]]] = ()
+) -> list[dict[str, str]]:
+    messages = [
+        {"role": "system", "content": INSTRUCTION + "\n".join(_describe(f) for f in fields)}
+    ]
+    for example_text, answer in examples:
+        messages.append({"role": "user", "content": example_text})
+        messages.append({"role": "assistant", "content": dump_answer(answer)})
+    messages.append({"role": "user", "content": text})
+    return messages
+
+
+def dump_answer(answer: dict[str, Any]) -> str:
+    return json.dumps(answer, ensure_ascii=False)
+
+
+def _describe(f: FieldDef, indent: str = "") -> str:
+    head = f"{indent}- {f.name} ({f.type})" + (f": {f.description}" if f.description else "")
+    return "\n".join([head, *(_describe(c, indent + "  ") for c in f.columns)])
+
+
+def rows(lines: list[Line]) -> list[list[Line]]:
+    """Group lines that sit on the same printed row, top to bottom, left to right."""
+    result: list[list[Line]] = []
+    for line in sorted(lines, key=lambda x: (x.page, (x.box[1] + x.box[3]) / 2)):
+        middle = (line.box[1] + line.box[3]) / 2
+        if result and result[-1][0].page == line.page:
+            first = result[-1][0]
+            centre = (first.box[1] + first.box[3]) / 2
+            height = min(first.box[3] - first.box[1], line.box[3] - line.box[1])
+            if abs(middle - centre) < 0.5 * height:
+                result[-1].append(line)
+                continue
+        result.append([line])
+    return [sorted(r, key=lambda x: x.box[0]) for r in result]
+
+
+def render_text(lines: list[Line]) -> str:
+    """Plain text that keeps columns roughly where they are on the page."""
+    out, page = [], 0
+    for row in rows(lines):
+        if row[0].page != page:
+            page = row[0].page
+            out.append(f"--- page {page + 1} ---")
+        text = ""
+        for line in row:
+            target = int(line.box[0] * PAGE_COLUMNS)
+            text += " " * (max(target - len(text), 2) if text else 0) + line.text
+        out.append(text)
+    return "\n".join(out)

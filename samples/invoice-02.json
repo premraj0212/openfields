@@ -1,0 +1,37 @@
+{
+  "vendor": "Blue Harbour Logistics Ltd",
+  "customer": "Pinecrest Builders",
+  "invoice_number": "F22621",
+  "invoice_date": "2026-08-18",
+  "due_date": "2026-09-01",
+  "currency": "GBP",
+  "subtotal": 16560.26,
+  "tax": 2484.04,
+  "total": 19044.3,
+  "line_items": [
+    {
+      "description": "Cold storage, weekly",
+      "quantity": 8,
+      "unit_price": 381.71,
+      "amount": 3053.68
+    },
+    {
+      "description": "Lunch platter, large",
+      "quantity": 23,
+      "unit_price": 374.76,
+      "amount": 8619.48
+    },
+    {
+      "description": "On-site support (hours)",
+      "quantity": 3,
+      "unit_price": 276.57,
+      "amount": 829.71
+    },
+    {
+      "description": "Network cable 5m",
+      "quantity": 17,
+      "unit_price": 238.67,
+      "amount": 4057.39
+    }
+  ]
+}
