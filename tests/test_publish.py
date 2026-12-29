@@ -5,7 +5,7 @@ import zipfile
 import pytest
 from fastapi.testclient import TestClient
 
-from docloop.api.app import Settings, create_app
+from openfields.api.app import Settings, create_app
 from tests.test_app import client, llm, project, upload, wait  # noqa: F401 - fixtures
 from tests.test_read_extract import FakeOCR, pdf
 
@@ -80,7 +80,7 @@ def test_keys_are_required_scoped_and_revocable(live, tmp_path, client):  # noqa
     assert "key" not in listed[0] and "hash" not in listed[0]
     client.delete(f"/api/projects/{slug}/keys/{listed[0]['id']}")
     assert send(api, slug, file).status_code == 401
-    assert key["key"].encode() not in (tmp_path / "data" / "docloop.db").read_bytes()
+    assert key["key"].encode() not in (tmp_path / "data" / "openfields.db").read_bytes()
 
 
 def test_a_version_never_changes(live, tmp_path, client, llm):  # noqa: F811
@@ -212,10 +212,10 @@ def test_files_of_abandoned_jobs_are_deleted(live, client):  # noqa: F811
 
 
 def test_withheld_values_leave_no_trace_in_the_reasons():
-    from docloop.pipeline.extract import assess
-    from docloop.pipeline.read import Document
-    from docloop.projects.examples import withhold_untraced
-    from docloop.projects.fields import FieldDef
+    from openfields.pipeline.extract import assess
+    from openfields.pipeline.read import Document
+    from openfields.projects.examples import withhold_untraced
+    from openfields.projects.fields import FieldDef
     from tests.test_fields_prompt import line
 
     fields = [

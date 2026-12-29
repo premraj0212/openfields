@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from docloop.api import session
-from docloop.api.app import Settings, create_app
+from openfields.api import session
+from openfields.api.app import Settings, create_app
 from tests.test_read_extract import FakeOCR
 
 PASSWORD = "hunter22"
@@ -13,7 +13,7 @@ def client(tmp_path):
     app = create_app(
         Settings(data=tmp_path / "d", password=PASSWORD), ocr=FakeOCR(), llm_factory=lambda m: None
     )
-    with TestClient(app, base_url="http://docs.example", headers={"X-DocLoop": "1"}) as c:
+    with TestClient(app, base_url="http://docs.example", headers={"X-OpenFields": "1"}) as c:
         yield c
 
 
@@ -34,9 +34,9 @@ def test_signing_in_and_out(client):
     assert client.get("/api/projects").status_code == 200
     assert client.get("/api/session").json() == {"required": True, "signed_in": True}
 
-    old = client.cookies["docloop_session"]
+    old = client.cookies["openfields_session"]
     client.delete("/api/session")
-    client.cookies.set("docloop_session", old)
+    client.cookies.set("openfields_session", old)
     assert client.get("/api/projects").status_code == 401  # a copied cookie stops working too
 
 
@@ -97,7 +97,7 @@ def test_sessions_end_after_a_week(client, monkeypatch):
 
 
 def test_other_websites_cannot_sign_you_in(client):
-    del client.headers["X-DocLoop"]
+    del client.headers["X-OpenFields"]
     assert client.post("/api/session", json={"password": PASSWORD}).status_code == 403
 
 

@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from docloop.engines.llm.base import LLMError
+from openfields.engines.llm.base import LLMError
 
 
 class OpenAICompatible:

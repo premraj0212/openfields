@@ -14,13 +14,13 @@ import pyarrow.parquet as pq
 from make_invoices import generate
 from rapidfuzz import fuzz
 
-from docloop.engines.llm.base import LLMError
-from docloop.engines.llm.ollama import Ollama
-from docloop.engines.ocr.rapid import RapidOCREngine
-from docloop.pipeline.extract import extract
-from docloop.pipeline.read import Document, read_document
-from docloop.pipeline.trace import parse_number
-from docloop.projects.templates import TEMPLATES
+from openfields.engines.llm.base import LLMError
+from openfields.engines.llm.ollama import Ollama
+from openfields.engines.ocr.rapid import RapidOCREngine
+from openfields.pipeline.extract import extract
+from openfields.pipeline.read import Document, read_document
+from openfields.pipeline.trace import parse_number
+from openfields.projects.templates import TEMPLATES
 
 HERE = Path(__file__).parent
 CACHE = HERE / ".cache"
@@ -36,8 +36,10 @@ def invoices(count: int, split: str) -> list[tuple[Path, dict]]:
     folder = CACHE / f"invoices-{split}-{count}"
     if not folder.exists():
         generate(folder, count, seed=SPLITS[split][2])
-    return [(next(p for p in folder.glob(j.stem + ".*") if p != j), json.loads(j.read_text()))
-            for j in sorted(folder.glob("*.json"))]
+    return [
+        (next(p for p in folder.glob(j.stem + ".*") if p != j), json.loads(j.read_text()))
+        for j in sorted(folder.glob("*.json"))
+    ]
 
 
 def receipts(count: int, split: str) -> list[tuple[Path, dict]]:
@@ -60,6 +62,7 @@ def receipts(count: int, split: str) -> list[tuple[Path, dict]]:
 
 def cord_truth(gt: dict) -> dict:
     """Only what CORD labels. It has no merchant or date, so those are not scored."""
+
     def first(v):
         return first(v[0]) if isinstance(v, list) and v else v
 
@@ -67,9 +70,11 @@ def cord_truth(gt: dict) -> dict:
         return first(gt.get(name)) or {}
 
     truth = {}
-    for name, value in (("subtotal", section("sub_total").get("subtotal_price")),
-                        ("tax", section("sub_total").get("tax_price")),
-                        ("total", section("total").get("total_price"))):
+    for name, value in (
+        ("subtotal", section("sub_total").get("subtotal_price")),
+        ("tax", section("sub_total").get("tax_price")),
+        ("total", section("total").get("total_price")),
+    ):
         if (number := parse_number(first(value) or "")) is not None:
             truth[name] = number
     menu = gt.get("menu") or []
@@ -86,16 +91,22 @@ def same(want, got) -> bool:
         return want is got
     if isinstance(want, int | float):
         return isinstance(got, int | float) and abs(want - got) < 0.005
-    return " ".join(str(want).casefold().split()).strip(". ") == " ".join(str(got).casefold().split()).strip(". ")
+    return " ".join(str(want).casefold().split()).strip(". ") == " ".join(
+        str(got).casefold().split()
+    ).strip(". ")
 
 
 def matched_items(want: list[dict], got: list[dict]) -> int:
     left, hits = list(got), 0
     for w in want:
         for g in left:
-            if same(w["amount"], g.get("amount")) and fuzz.partial_ratio(
-                w["description"].casefold(), str(g.get("description")).casefold()
-            ) >= 80:
+            if (
+                same(w["amount"], g.get("amount"))
+                and fuzz.partial_ratio(
+                    w["description"].casefold(), str(g.get("description")).casefold()
+                )
+                >= 80
+            ):
                 left.remove(g)
                 hits += 1
                 break
@@ -143,18 +154,32 @@ def score(model: str, name: str, split: str, docs: list[tuple[Path, dict]], ocr)
                 wrong += 1
                 flagged = bool(result.fields[k].reasons)
                 caught += flagged
-                failures.append({"file": path.name, "field": k, "want": want, "got": result.data[k], "flagged": flagged})
+                failures.append(
+                    {
+                        "file": path.name,
+                        "field": k,
+                        "want": want,
+                        "got": result.data[k],
+                        "flagged": flagged,
+                    }
+                )
         got = result.data["line_items"]
         h = matched_items(truth["line_items"], got)
         hits, wanted, returned = hits + h, wanted + len(truth["line_items"]), returned + len(got)
         if h < len(truth["line_items"]):
-            failures.append({"file": path.name, "field": "line_items", "want": truth["line_items"], "got": got})
+            failures.append(
+                {"file": path.name, "field": "line_items", "want": truth["line_items"], "got": got}
+            )
     return {
-        "model": model, "dataset": name, "split": split, "documents": len(docs),
+        "model": model,
+        "dataset": name,
+        "split": split,
+        "documents": len(docs),
         "field_accuracy": round(sum(right.values()) / sum(seen.values()), 4),
         "fields": {k: f"{right.get(k, 0)}/{n}" for k, n in seen.items()},
         "line_item_f1": round(2 * hits / (wanted + returned), 4) if wanted + returned else None,
-        "wrong_values_flagged": f"{caught}/{wrong}", "errors": errors,
+        "wrong_values_flagged": f"{caught}/{wrong}",
+        "errors": errors,
         "median_seconds": round(statistics.median(seconds), 1) if seconds else None,
         "failures": failures,
     }
@@ -171,8 +196,16 @@ if __name__ == "__main__":
     (HERE / "results").mkdir(exist_ok=True)
     for model in a.models:
         for name in a.set or ["invoices", "receipts"]:
-            r = score(model, name, a.split, (invoices if name == "invoices" else receipts)(a.count, a.split), ocr)
+            r = score(
+                model,
+                name,
+                a.split,
+                (invoices if name == "invoices" else receipts)(a.count, a.split),
+                ocr,
+            )
             r["machine"] = f"{platform.system()} {platform.machine()}"
-            out = (HERE / "results" if a.split == "test" else CACHE) / f"{model.replace(':', '-').replace('/', '-')}-{name}.json"
+            out = (
+                HERE / "results" if a.split == "test" else CACHE
+            ) / f"{model.replace(':', '-').replace('/', '-')}-{name}.json"
             out.write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n")
             print(json.dumps({k: v for k, v in r.items() if k != "failures"}), flush=True)

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from docloop.pipeline.read import Line
-from docloop.pipeline.trace import is_iso_date
+from openfields.pipeline.read import Line
+from openfields.pipeline.trace import is_iso_date
 
 LOW_OCR_CONFIDENCE = 0.8
 

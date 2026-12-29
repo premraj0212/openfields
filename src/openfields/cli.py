@@ -7,13 +7,13 @@ from typing import Annotated
 
 import typer
 
-from docloop.engines.llm.base import LLMError
-from docloop.pipeline.extract import extract as run_extract
-from docloop.pipeline.read import UnreadableDocument, read_document
-from docloop.projects.templates import TEMPLATES
+from openfields.engines.llm.base import LLMError
+from openfields.pipeline.extract import extract as run_extract
+from openfields.pipeline.read import UnreadableDocument, read_document
+from openfields.projects.templates import TEMPLATES
 
 DEFAULT_MODEL = "ollama/qwen3.5:4b"
-DATA_FOLDER = Path.home() / ".docloop"
+DATA_FOLDER = Path.home() / ".openfields"
 
 app = typer.Typer(no_args_is_help=True, help="Turn documents into a private extraction API.")
 
@@ -31,8 +31,8 @@ def extract(
     max_pages: int = 10,
 ) -> None:
     """Extract fields from one document and print JSON."""
-    from docloop.engines.llm import connect
-    from docloop.engines.ocr.rapid import RapidOCREngine
+    from openfields.engines.llm import connect
+    from openfields.engines.ocr.rapid import RapidOCREngine
 
     if template not in TEMPLATES:
         raise typer.BadParameter(f"choose from {', '.join(TEMPLATES)}", param_hint="--template")
@@ -58,23 +58,23 @@ def start(
 
     import uvicorn
 
-    from docloop.api.app import Settings, create_app
+    from openfields.api.app import Settings, create_app
 
-    password = os.environ.get("DOCLOOP_PASSWORD") or None
+    password = os.environ.get("OPENFIELDS_PASSWORD") or None
     local = host in ("127.0.0.1", "localhost", "::1")
     if not local and not password:
         typer.secho(
-            "Refusing to share your documents without a password. Set DOCLOOP_PASSWORD first.",
+            "Refusing to share your documents without a password. Set OPENFIELDS_PASSWORD first.",
             fg="red",
             err=True,
         )
         raise typer.Exit(2)
     if password and len(password) < 8:
-        typer.secho("DOCLOOP_PASSWORD must have at least 8 characters.", fg="red", err=True)
+        typer.secho("OPENFIELDS_PASSWORD must have at least 8 characters.", fg="red", err=True)
         raise typer.Exit(2)
     server = create_app(Settings(data=data, password=password))
     url = f"http://{'localhost' if local else host}:{port}"
-    typer.echo(f"DocLoop is starting at {url}  (press Ctrl+C to stop)")
+    typer.echo(f"OpenFields is starting at {url}  (press Ctrl+C to stop)")
     if open_browser and local:
         threading.Timer(1.5, webbrowser.open, [url]).start()
     uvicorn.run(server, host=host, port=port, log_level="warning")
@@ -82,8 +82,8 @@ def start(
 
 @app.command()
 def doctor() -> None:
-    """Check that everything DocLoop needs is ready."""
-    from docloop.engines.llm import installed
+    """Check that everything OpenFields needs is ready."""
+    from openfields.engines.llm import installed
 
     found = installed()
     names = [m["id"] for m in found["models"]]

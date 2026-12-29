@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from docloop.projects.fields import FieldDef
+from openfields.projects.fields import FieldDef
 
 
 def same(want: Any, got: Any) -> bool:

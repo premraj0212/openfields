@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from docloop.engines.llm.base import LLMError
-from docloop.engines.llm.openai_compatible import OpenAICompatible
+from openfields.engines.llm.base import LLMError
+from openfields.engines.llm.openai_compatible import OpenAICompatible
 
 
 def server(reply, seen):

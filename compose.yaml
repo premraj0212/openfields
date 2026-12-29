@@ -1,22 +1,22 @@
-# DOCLOOP_PASSWORD=choose-a-password docker compose up -d --build
+# OPENFIELDS_PASSWORD=choose-a-password docker compose up -d --build
 # docker compose exec ollama ollama pull qwen3.5:4b
 # To use an Ollama outside Docker (it can use the GPU, which containers on a Mac cannot), set
-# DOCLOOP_OLLAMA_URL=http://host.docker.internal:11434 and start only the docloop service.
+# OPENFIELDS_OLLAMA_URL=http://host.docker.internal:11434 and start only the openfields service.
 services:
-  docloop:
+  openfields:
     build: .
     ports: ["127.0.0.1:8000:8000"]
     environment:
-      DOCLOOP_PASSWORD: ${DOCLOOP_PASSWORD:?Set DOCLOOP_PASSWORD first}
-      DOCLOOP_OLLAMA_URL: ${DOCLOOP_OLLAMA_URL:-http://ollama:11434}
-      DOCLOOP_OPENAI_URL: ${DOCLOOP_OPENAI_URL:-}
-      DOCLOOP_OPENAI_KEY: ${DOCLOOP_OPENAI_KEY:-}
-    volumes: ["docloop:/data"]
-  ollama: # reachable by docloop only, not from the computer or the network
+      OPENFIELDS_PASSWORD: ${OPENFIELDS_PASSWORD:?Set OPENFIELDS_PASSWORD first}
+      OPENFIELDS_OLLAMA_URL: ${OPENFIELDS_OLLAMA_URL:-http://ollama:11434}
+      OPENFIELDS_OPENAI_URL: ${OPENFIELDS_OPENAI_URL:-}
+      OPENFIELDS_OPENAI_KEY: ${OPENFIELDS_OPENAI_KEY:-}
+    volumes: ["openfields:/data"]
+  ollama: # reachable by openfields only, not from the computer or the network
     build:
       context: .
       dockerfile: ollama.Dockerfile
     volumes: ["models:/root/.ollama"]
 volumes:
-  docloop:
+  openfields:
   models:

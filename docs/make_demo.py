@@ -1,4 +1,4 @@
-"""Re-create the README pictures. Needs a running DocLoop with the six samples read, and Chrome.
+"""Re-create the README pictures. Needs a running OpenFields with the six samples read, and Chrome.
 
 uv run --with playwright python docs/make_demo.py http://localhost:8000 supplier-invoices
 """

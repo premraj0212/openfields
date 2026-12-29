@@ -4,8 +4,8 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from docloop.api.app import Settings, create_app
-from docloop.engines.llm.base import LLMError
+from openfields.api.app import Settings, create_app
+from openfields.engines.llm.base import LLMError
 from tests.test_read_extract import FakeOCR, pdf
 
 ANSWER = {"vendor": "Acme Trading Limited", "invoice_number": "INV-0", "total": "10.00"}
@@ -32,7 +32,7 @@ def llm():
 @pytest.fixture
 def client(tmp_path, llm):
     app = create_app(Settings(data=tmp_path / "data"), ocr=FakeOCR(), llm_factory=lambda model: llm)
-    with TestClient(app, base_url="http://127.0.0.1:8000", headers={"X-DocLoop": "1"}) as c:
+    with TestClient(app, base_url="http://127.0.0.1:8000", headers={"X-OpenFields": "1"}) as c:
         yield c
 
 
@@ -107,14 +107,14 @@ def test_work_left_over_from_a_crash_is_finished(tmp_path, llm):
     settings = Settings(data=tmp_path / "data")
     first = create_app(settings, ocr=FakeOCR(), llm_factory=lambda m: llm)
     c = TestClient(
-        first, base_url="http://127.0.0.1:8000", headers={"X-DocLoop": "1"}
+        first, base_url="http://127.0.0.1:8000", headers={"X-OpenFields": "1"}
     )  # worker not started
     d = upload(c, project(c)["slug"], pdf(tmp_path / "a.pdf", 1))
     first.state.store.set_status(d, "processing")  # as if killed half way
     with TestClient(
         create_app(settings, ocr=FakeOCR(), llm_factory=lambda m: llm),
         base_url="http://127.0.0.1:8000",
-        headers={"X-DocLoop": "1"},
+        headers={"X-OpenFields": "1"},
     ) as again:
         assert wait(again, d)["status"] == "review"
 
@@ -145,7 +145,7 @@ def test_delete_document_removes_the_file(client, tmp_path):
 
 
 def test_a_document_that_keeps_crashing_the_server_is_given_up_on(tmp_path):
-    from docloop.db import Store
+    from openfields.db import Store
 
     store = Store(tmp_path / "d")
     p = store.add_project("x", [{"name": "a"}], "ollama/m")

@@ -6,10 +6,10 @@ import hashlib
 import json
 from typing import Any
 
-from docloop.pipeline.prompt import build_messages, dump_answer, render_text
-from docloop.pipeline.read import Line
-from docloop.projects.examples import as_printed
-from docloop.projects.fields import FieldDef
+from openfields.pipeline.prompt import build_messages, dump_answer, render_text
+from openfields.pipeline.read import Line
+from openfields.projects.examples import as_printed
+from openfields.projects.fields import FieldDef
 
 
 def training_files(fields: list[FieldDef], documents: list[dict[str, Any]]) -> dict[str, str]:

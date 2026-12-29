@@ -7,12 +7,12 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from docloop.engines.llm.base import LLM
-from docloop.pipeline.checks import check_field, check_rules
-from docloop.pipeline.prompt import build_messages, render_text
-from docloop.pipeline.read import Document
-from docloop.pipeline.trace import is_iso_date, parse_dates, parse_number, trace
-from docloop.projects.fields import FieldDef, empty_values, json_schema
+from openfields.engines.llm.base import LLM
+from openfields.pipeline.checks import check_field, check_rules
+from openfields.pipeline.prompt import build_messages, render_text
+from openfields.pipeline.read import Document
+from openfields.pipeline.trace import is_iso_date, parse_dates, parse_number, trace
+from openfields.projects.fields import FieldDef, empty_values, json_schema
 
 
 class FieldResult(BaseModel):

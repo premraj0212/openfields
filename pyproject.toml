@@ -1,5 +1,5 @@
 [project]
-name = "docloop"
+name = "openfields"
 version = "0.1.0"
 description = "Turn documents into a private extraction API, on your own machine."
 readme = "README.md"
@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.scripts]
-docloop = "docloop.cli:app"
+openfields = "openfields.cli:app"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8", "reportlab>=4", "pyarrow>=17"]
@@ -33,11 +33,11 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build]
-artifacts = ["src/docloop/static"]  # git-ignored, so the build would leave it out
+artifacts = ["src/openfields/static"]  # git-ignored, so the build would leave it out
 [tool.hatch.build.targets.sdist]
 include = ["src", "web", "tests", "samples"]
 [tool.hatch.build.targets.wheel]
-packages = ["src/docloop"]
+packages = ["src/openfields"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

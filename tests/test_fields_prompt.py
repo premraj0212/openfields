@@ -1,9 +1,9 @@
 import pytest
 from pydantic import ValidationError
 
-from docloop.pipeline.prompt import build_messages, render_text
-from docloop.pipeline.read import Line
-from docloop.projects.fields import FieldDef, json_schema
+from openfields.pipeline.prompt import build_messages, render_text
+from openfields.pipeline.read import Line
+from openfields.projects.fields import FieldDef, json_schema
 
 FIELDS = [
     FieldDef(name="vendor", description="Seller name"),
@@ -63,7 +63,7 @@ def test_prompt_and_reply_schema_agree_that_numbers_are_strings():
 
 def test_tilted_scan_keeps_rows_together():
     """At 1.2 degrees, text on the right sits a full row lower than text on the left."""
-    from docloop.engines.ocr.rapid import to_lines
+    from openfields.engines.ocr.rapid import to_lines
 
     slope, boxes, texts = 0.021, [], []
     for r in range(6):

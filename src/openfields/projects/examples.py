@@ -7,10 +7,10 @@ import re
 from collections import Counter
 from typing import Any
 
-from docloop.pipeline.extract import Extraction, assess, is_measure
-from docloop.pipeline.read import Document, Line
-from docloop.pipeline.trace import NUMBER, parse_number, trace
-from docloop.projects.fields import FieldDef
+from openfields.pipeline.extract import Extraction, assess, is_measure
+from openfields.pipeline.read import Document, Line
+from openfields.pipeline.trace import NUMBER, parse_number, trace
+from openfields.projects.fields import FieldDef
 
 Example = tuple[str, str, dict[str, Any]]  # id, document text, answer as printed
 

@@ -32,7 +32,7 @@ export const Logo = () => (
     <svg width="24" height="26" viewBox="0 0 24 26" aria-hidden>
       <rect x="1" y="1" width="22" height="24" rx="4" fill="#fff" />
       <rect x="5" y="6" width="14" height="3.4" rx="1" fill="#3b6ff2" /><rect x="5" y="11.3" width="9" height="3.4" rx="1" fill="#f6b04a" /><rect x="5" y="16.6" width="12" height="3.4" rx="1" fill="#2fb383" />
-    </svg>DocLoop
+    </svg>OpenFields
   </span>
 );
 

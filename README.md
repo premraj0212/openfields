@@ -1,8 +1,8 @@
-# DocLoop
+# OpenFields
 
 **Turn documents into a private API. Runs on your laptop. Fix a mistake once and it learns from it.**
 
-DocLoop reads invoices, receipts and your own kinds of document with OCR and a small local language
+OpenFields reads invoices, receipts and your own kinds of document with OCR and a small local language
 model. You check the results beside the page, then publish them as an API for your own software. No
 cloud service, no GPU server, no telemetry.
 
@@ -18,23 +18,23 @@ ollama pull qwen3.5:4b
 ```
 
 ```bash
-uvx --from https://github.com/premraj0212/docloop/releases/download/v0.1.0/docloop-0.1.0-py3-none-any.whl docloop start
+uvx --from https://github.com/premraj0212/openfields/releases/download/v0.1.0/openfields-0.1.0-py3-none-any.whl openfields start
 ```
 
 Your browser opens at `http://localhost:8000`. Create an invoice project and drop in the files from
-[`samples/`](samples), which are invented. If something is missing, run `docloop doctor` in place of
-`docloop start`.
+[`samples/`](samples), which are invented. If something is missing, run `openfields doctor` in place of
+`openfields start`.
 
 ## What you get
 
 | Step | What happens |
 |---|---|
 | **Load** | Drop in PDFs, scans or photos. Start from the invoice or receipt template, or define your own fields. |
-| **Predict** | DocLoop uses the text inside the PDF when it can be trusted and OCR when it cannot. The model fills in your fields. |
+| **Predict** | OpenFields uses the text inside the PDF when it can be trusted and OCR when it cannot. The model fills in your fields. |
 | **Refine** | Every value is highlighted on the page in the colour of its field. Click one to edit it there, or click any text to use it. Values that are not on the page, or do not add up, come first, with the reason. |
 | **Measure** | See accuracy per field on documents you approved, with and without your corrections as examples. |
 | **Publish** | Freeze a version, create a key, call the endpoint. Later edits do not change what your software gets. |
-| **Train elsewhere** | Export approved documents as chat-format training data. Serve the tuned model from any OpenAI-compatible server and select it in DocLoop. |
+| **Train elsewhere** | Export approved documents as chat-format training data. Serve the tuned model from any OpenAI-compatible server and select it in OpenFields. |
 
 ```bash
 curl -F file=@invoice.pdf -H "Authorization: Bearer YOUR_KEY" \
@@ -117,31 +117,31 @@ server on your network.
 
 | If you want | Use |
 |---|---|
-| Fields from business documents, checked by a person, as a local API | DocLoop |
+| Fields from business documents, checked by a person, as a local API | OpenFields |
 | Whole documents turned into Markdown for search or RAG | [Docling](https://github.com/docling-project/docling), [MinerU](https://github.com/opendatalab/MinerU) |
 | OCR as a building block | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) |
 | A larger platform with ETL pipelines and many connectors | [Unstract](https://github.com/Zipstack/unstract) |
 
-DocLoop is young. It has no user accounts, handwriting support or built-in training, and reads the
+OpenFields is young. It has no user accounts, handwriting support or built-in training, and reads the
 first 10 pages of a document (it tells you when there were more).
 
 ## Settings
 
 | Variable | Purpose |
 |---|---|
-| `DOCLOOP_PASSWORD` | Required before you can share DocLoop with `docloop start --host 0.0.0.0` |
-| `DOCLOOP_OLLAMA_URL` | Ollama somewhere other than this computer |
-| `DOCLOOP_OPENAI_URL`, `DOCLOOP_OPENAI_KEY` | An OpenAI-compatible server, such as vLLM, llama.cpp or `mlx_lm.server` |
+| `OPENFIELDS_PASSWORD` | Required before you can share OpenFields with `openfields start --host 0.0.0.0` |
+| `OPENFIELDS_OLLAMA_URL` | Ollama somewhere other than this computer |
+| `OPENFIELDS_OPENAI_URL`, `OPENFIELDS_OPENAI_KEY` | An OpenAI-compatible server, such as vLLM, llama.cpp or `mlx_lm.server` |
 
 For what is and is not protected, read [SECURITY.md](SECURITY.md).
 
 ### Docker
 
-This keeps everything in Docker: DocLoop, Ollama, the model and your documents. Put a password of at
+This keeps everything in Docker: OpenFields, Ollama, the model and your documents. Put a password of at
 least 8 characters in a file named `.env` beside `compose.yaml`:
 
 ```
-DOCLOOP_PASSWORD=choose-a-password
+OPENFIELDS_PASSWORD=choose-a-password
 ```
 
 ```bash
@@ -155,7 +155,7 @@ docker compose exec ollama ollama pull qwen3.5:4b
 Open `http://localhost:8000` and sign in with that password. Give Docker at least
 8 GB of memory. The model runs on the processor here: on the Mac above, invoices took 13 to 16 seconds
 each. To use an Ollama outside Docker, with your graphics card, add
-`DOCLOOP_OLLAMA_URL=http://host.docker.internal:11434` to `.env` and start only the `docloop` service.
+`OPENFIELDS_OLLAMA_URL=http://host.docker.internal:11434` to `.env` and start only the `openfields` service.
 
 ## Contributing
 

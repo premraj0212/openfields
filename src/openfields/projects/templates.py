@@ -1,6 +1,6 @@
 """Ready-made field sets."""
 
-from docloop.projects.fields import FieldDef
+from openfields.projects.fields import FieldDef
 
 _LINE_ITEMS = FieldDef(
     name="line_items",

@@ -18,15 +18,15 @@ export type Key = { id: string; name: string; hint: string; created: string; las
 export type Models = { models: { id: string }[]; problems: string[] };
 
 /** Sent to the window when the server no longer knows us. */
-export const SIGNED_OUT = "docloop:signed-out";
+export const SIGNED_OUT = "openfields:signed-out";
 
 export async function api<T = void>(path: string, method = "GET", body?: unknown): Promise<T> {
   const form = body instanceof FormData;
   const r = await fetch(`/api${path}`, {
     method,
-    headers: { "X-DocLoop": "1", ...(body && !form ? { "Content-Type": "application/json" } : {}) },
+    headers: { "X-OpenFields": "1", ...(body && !form ? { "Content-Type": "application/json" } : {}) },
     body: form ? body : body ? JSON.stringify(body) : undefined,
-  }).catch(() => { throw new Error("DocLoop is not answering. Check that it is still running."); });
+  }).catch(() => { throw new Error("OpenFields is not answering. Check that it is still running."); });
   if (!r.ok) {
     if (r.status === 401 && path !== "/session") dispatchEvent(new Event(SIGNED_OUT));
     const detail = (await r.json().catch(() => null))?.detail;

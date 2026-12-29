@@ -23,7 +23,7 @@ function App() {
   return (
     <div className="min-h-dvh flex flex-col lg:flex-row">
       <header className="bg-panel border-line max-lg:border-b lg:border-r lg:w-60 shrink-0 lg:h-dvh lg:sticky top-0 flex lg:flex-col flex-wrap items-center lg:items-stretch gap-x-4 px-4 pt-4 lg:pb-4">
-        <a href="#/" className="lg:px-2" aria-label="DocLoop, all projects"><Logo /></a>
+        <a href="#/" className="lg:px-2" aria-label="OpenFields, all projects"><Logo /></a>
         <a href="#/" className="flex items-center gap-2 min-w-0 lg:mt-6 lg:border border-line rounded-md px-3 py-2 hover:bg-raised max-lg:ml-auto max-w-[55%] lg:max-w-none" title="Switch project">
           <span className="truncate font-medium">{project?.name ?? "…"}</span><ChevronsUpDown size={16} className="ml-auto text-soft shrink-0" aria-hidden />
         </a>

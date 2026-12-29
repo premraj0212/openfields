@@ -9,7 +9,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, File, Header, HTTPException, Query, Request, Response, UploadFile
 from starlette.concurrency import run_in_threadpool
 
-from docloop.db import NotFound
+from openfields.db import NotFound
 
 WAIT_SECONDS = 120
 
@@ -38,7 +38,7 @@ async def extract_document(
     run_async: Annotated[bool, Query(alias="async", description="Return a job at once")] = False,
 ) -> dict[str, Any]:
     """Extract a document with the published version. Long ones return a job to check later."""
-    from docloop.api.app import check_upload
+    from openfields.api.app import check_upload
 
     state = request.app.state
     project = await run_in_threadpool(_project_for_key, request, authorization)

@@ -37,7 +37,7 @@ function SignIn({ onDone, again }: { onDone: () => void; again?: boolean }) {
         <form className="panel p-6 mt-6" onSubmit={(e) => { e.preventDefault(); act.run(async () => { await api("/session", "POST", { password }); onDone(); }); }}>
           <h1 className="text-xl">{again ? "Sign in again" : "Sign in"}</h1>
           {again && <p className="text-soft mt-1">Your session ended. Anything you had not saved is still here.</p>}
-          <input type="text" name="username" autoComplete="username" value="docloop" readOnly hidden />
+          <input type="text" name="username" autoComplete="username" value="openfields" readOnly hidden />
           <label className="block text-soft mt-5 mb-1" htmlFor="password">Password</label>
           <div className="relative">
             <input id="password" className="input pr-11!" type={show ? "text" : "password"} autoComplete="current-password" autoFocus required value={password}
@@ -48,7 +48,7 @@ function SignIn({ onDone, again }: { onDone: () => void; again?: boolean }) {
           <Problem>{act.error}</Problem>
           <button className="btn btn-main w-full mt-5" disabled={act.busy || !password}>{act.busy ? "Signing in…" : "Sign in"}</button>
         </form>
-        <p className="text-sm text-soft mt-4">The password is the value of <code className="font-mono text-ink">DOCLOOP_PASSWORD</code>. If you run DocLoop with Docker, it is in the <code className="font-mono text-ink">.env</code> file beside <code className="font-mono text-ink">compose.yaml</code>.</p>
+        <p className="text-sm text-soft mt-4">The password is the value of <code className="font-mono text-ink">OPENFIELDS_PASSWORD</code>. If you run OpenFields with Docker, it is in the <code className="font-mono text-ink">.env</code> file beside <code className="font-mono text-ink">compose.yaml</code>.</p>
       </div>
     </main>
   );

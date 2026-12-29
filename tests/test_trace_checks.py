@@ -1,7 +1,7 @@
 import pytest
 
-from docloop.pipeline.checks import check_field, check_rules
-from docloop.pipeline.trace import parse_dates, parse_number, trace
+from openfields.pipeline.checks import check_field, check_rules
+from openfields.pipeline.trace import parse_dates, parse_number, trace
 from tests.test_fields_prompt import line
 
 

@@ -76,7 +76,7 @@ class Store:
         self.files.mkdir(parents=True, exist_ok=True)
         self.folder.chmod(0o700)
         self._lock = threading.RLock()
-        self._db = sqlite3.connect(self.folder / "docloop.db", check_same_thread=False)
+        self._db = sqlite3.connect(self.folder / "openfields.db", check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA foreign_keys=ON")

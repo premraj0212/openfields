@@ -9,7 +9,7 @@ from typing import Any
 from dateutil import parser as dates
 from rapidfuzz import fuzz
 
-from docloop.pipeline.read import Line
+from openfields.pipeline.read import Line
 
 NUMBER = re.compile(r"\(?-?\s?\d[\d.,' ]*\)?")
 _MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"

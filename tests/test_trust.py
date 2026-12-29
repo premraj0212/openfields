@@ -6,11 +6,11 @@ import pytest
 from PIL import Image
 from reportlab.pdfgen import canvas
 
-from docloop.engines.llm.ollama import Ollama
-from docloop.pipeline.checks import check_rules
-from docloop.pipeline.extract import coerce, extract
-from docloop.pipeline.read import Document, UnreadableDocument, read_document, render_page
-from docloop.projects.fields import FieldDef
+from openfields.engines.llm.ollama import Ollama
+from openfields.pipeline.checks import check_rules
+from openfields.pipeline.extract import coerce, extract
+from openfields.pipeline.read import Document, UnreadableDocument, read_document, render_page
+from openfields.projects.fields import FieldDef
 from tests.test_fields_prompt import line
 from tests.test_read_extract import FakeLLM, FakeOCR
 

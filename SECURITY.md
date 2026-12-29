@@ -2,12 +2,12 @@
 
 Please report problems privately through **Security > Report a vulnerability** on GitHub, not in a public issue.
 
-What DocLoop does to protect documents:
+What OpenFields does to protect documents:
 
 - It listens on your computer only, unless you set a password and choose to share it.
 - Documents go to the model server you configure and nowhere else. There is no telemetry.
 - With a password set, nothing but the sign-in page opens without it. Sessions end after a week, when
-  you sign out, or when DocLoop restarts. After 10 wrong passwords in a minute from one
+  you sign out, or when OpenFields restarts. After 10 wrong passwords in a minute from one
   address, sign-in pauses for that address, and guesses from many addresses
   are slowed down together.
 - It checks where requests come from, so other websites open in your browser cannot use it.

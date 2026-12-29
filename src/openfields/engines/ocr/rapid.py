@@ -8,7 +8,7 @@ import threading
 import numpy as np
 from PIL import Image
 
-from docloop.pipeline.read import Line
+from openfields.pipeline.read import Line
 
 
 class RapidOCREngine:

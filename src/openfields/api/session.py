@@ -10,7 +10,7 @@ from collections import deque
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-COOKIE = "docloop_session"
+COOKIE = "openfields_session"
 LASTS = 7 * 24 * 3600
 TRIES, WINDOW = 10, 60  # wrong passwords allowed per address, and in how many seconds
 EVERYONE = (
@@ -37,7 +37,7 @@ class Sessions:
         while self._wrong and now - self._wrong[0][0] > WINDOW:
             self._wrong.popleft()
         # Per address, so nobody can lock the others out. The second rule holds when addresses are
-        # many or made up. It slows everyone down but refuses nobody for long.
+        # many or made up. Steady guessing can then keep new people out, but not those signed in.
         many = sum(a == address for _, a in self._wrong) >= TRIES
         if many or (len(self._wrong) >= EVERYONE and now - self._wrong[-1][0] < 1):
             raise HTTPException(429, "Too many wrong passwords. Wait a minute, then try again.")

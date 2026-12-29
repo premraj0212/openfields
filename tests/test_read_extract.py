@@ -8,8 +8,8 @@ import pytest
 from PIL import Image
 from reportlab.pdfgen import canvas
 
-from docloop.pipeline.extract import extract
-from docloop.pipeline.read import Document, UnreadableDocument, read_document, render_page
+from openfields.pipeline.extract import extract
+from openfields.pipeline.read import Document, UnreadableDocument, read_document, render_page
 from tests.test_fields_prompt import FIELDS, line
 
 
@@ -106,7 +106,7 @@ def test_reading_and_showing_pdfs_at_the_same_time_does_not_crash():
     code = """
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from docloop.pipeline.read import read_document, render_page
+from openfields.pipeline.read import read_document, render_page
 path = sys.argv[1]
 with ThreadPoolExecutor(6) as pool:
     jobs = [pool.submit(read_document, path, None) for _ in range(15)]

@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from docloop.pipeline.read import Line
-from docloop.projects.fields import FieldDef
+from openfields.pipeline.read import Line
+from openfields.projects.fields import FieldDef
 
 PAGE_COLUMNS = 100
 

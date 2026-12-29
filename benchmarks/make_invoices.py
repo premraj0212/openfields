@@ -14,13 +14,38 @@ from PIL import Image, ImageFilter
 from reportlab.lib.pagesizes import A4, letter
 from reportlab.pdfgen import canvas
 
-SELLERS = ["Northwind Paper Co.", "Blue Harbour Logistics Ltd", "Fernhill Dairy Inc.", "Atelier Morel SARL",
-           "Kestrel IT Services", "Osterberg Werkzeuge GmbH", "Sunrise Catering LLC", "Tidal Print Works"]
-BUYERS = ["Maple Street Clinic", "Hollis & Reed LLP", "Greenfield School Board", "Orchard Hotels",
-          "Pinecrest Builders", "Lumen Studio"]
-GOODS = ["A4 copy paper 80gsm", "Toner cartridge black", "Pallet delivery, zone 2", "Whole milk 4L",
-         "Network cable 5m", "On-site support (hours)", "Torque wrench 1/2in", "Lunch platter, large",
-         "Business cards, 500 pcs", "Cold storage, weekly", "Steel bolts M8 box", "Poster print A1"]
+SELLERS = [
+    "Northwind Paper Co.",
+    "Blue Harbour Logistics Ltd",
+    "Fernhill Dairy Inc.",
+    "Atelier Morel SARL",
+    "Kestrel IT Services",
+    "Osterberg Werkzeuge GmbH",
+    "Sunrise Catering LLC",
+    "Tidal Print Works",
+]
+BUYERS = [
+    "Maple Street Clinic",
+    "Hollis & Reed LLP",
+    "Greenfield School Board",
+    "Orchard Hotels",
+    "Pinecrest Builders",
+    "Lumen Studio",
+]
+GOODS = [
+    "A4 copy paper 80gsm",
+    "Toner cartridge black",
+    "Pallet delivery, zone 2",
+    "Whole milk 4L",
+    "Network cable 5m",
+    "On-site support (hours)",
+    "Torque wrench 1/2in",
+    "Lunch platter, large",
+    "Business cards, 500 pcs",
+    "Cold storage, weekly",
+    "Steel bolts M8 box",
+    "Poster print A1",
+]
 STREETS = ["14 Quay Road", "220 Birch Avenue", "7 Mill Lane", "1801 Station Street"]
 CURRENCIES = {"USD": "$", "CAD": "$", "EUR": "€", "GBP": "£"}
 DATE_FORMATS = ["%Y-%m-%d", "%d %B %Y", "%b %d, %Y", "%d.%m.%Y"]
@@ -40,7 +65,14 @@ def make(rng: random.Random, layout: int) -> tuple[dict, bytes]:
     items = []
     for name in rng.sample(GOODS, rng.randint(1, 7)):
         qty, unit = rng.randint(1, 24), round(rng.uniform(2, 480), 2)
-        items.append({"description": name, "quantity": qty, "unit_price": unit, "amount": round(qty * unit, 2)})
+        items.append(
+            {
+                "description": name,
+                "quantity": qty,
+                "unit_price": unit,
+                "amount": round(qty * unit, 2),
+            }
+        )
     subtotal = round(sum(i["amount"] for i in items), 2)
     rate = rng.choice([5, 13, 15, 20])
     tax = round(subtotal * rate / 100, 2)
@@ -48,9 +80,18 @@ def make(rng: random.Random, layout: int) -> tuple[dict, bytes]:
     due = issued + timedelta(days=rng.choice([14, 30, 45])) if rng.random() < 0.8 else None
     seller, buyer = rng.choice(SELLERS), rng.choice(BUYERS)
     number = rng.choice(["INV-{}", "{}", "2026/{}", "F{}"]).format(rng.randint(1000, 99999))
-    truth = {"vendor": seller, "customer": buyer, "invoice_number": number, "invoice_date": issued.isoformat(),
-             "due_date": due.isoformat() if due else None, "currency": currency, "subtotal": subtotal,
-             "tax": tax, "total": round(subtotal + tax, 2), "line_items": items}
+    truth = {
+        "vendor": seller,
+        "customer": buyer,
+        "invoice_number": number,
+        "invoice_date": issued.isoformat(),
+        "due_date": due.isoformat() if due else None,
+        "currency": currency,
+        "subtotal": subtotal,
+        "tax": tax,
+        "total": round(subtotal + tax, 2),
+        "line_items": items,
+    }
 
     buf = io.BytesIO()
     width, height = A4 if european else letter
@@ -62,28 +103,47 @@ def make(rng: random.Random, layout: int) -> tuple[dict, bytes]:
 
     order = f"PO-{rng.randint(100, 999)}"
     if layout == 0:  # classic: seller left, details right
-        put(50, 60, seller, 16, True); put(50, 76, rng.choice(STREETS), 9)
+        put(50, 60, seller, 16, True)
+        put(50, 76, rng.choice(STREETS), 9)
         put(width - 50, 60, "INVOICE", 18, True, True)
         meta = [("Invoice no.", number), ("Date", issued.strftime(fmt)), ("Order ref", order)]
-        if due: meta.append(("Due date", due.strftime(fmt)))
+        if due:
+            meta.append(("Due date", due.strftime(fmt)))
         for i, (k, v) in enumerate(meta):
-            put(width - 200, 90 + i * 15, k, 9); put(width - 50, 90 + i * 15, v, 9, right=True)
-        put(50, 130, "Bill to", 9, True); put(50, 144, buyer); put(50, 158, rng.choice(STREETS), 9)
+            put(width - 200, 90 + i * 15, k, 9)
+            put(width - 50, 90 + i * 15, v, 9, right=True)
+        put(50, 130, "Bill to", 9, True)
+        put(50, 144, buyer)
+        put(50, 158, rng.choice(STREETS), 9)
         y = 200
     elif layout == 1:  # buyer first, seller only in the footer
         put(50, 60, "Invoice " + number, 20, True)
-        put(50, 90, "Customer: " + buyer); put(50, 106, "Issued " + issued.strftime(fmt))
-        if due: put(50, 122, "Payable by " + due.strftime(fmt))
-        put(50, height - 40, f"{seller}  |  {rng.choice(STREETS)}  |  Thank you for your business", 8)
+        put(50, 90, "Customer: " + buyer)
+        put(50, 106, "Issued " + issued.strftime(fmt))
+        if due:
+            put(50, 122, "Payable by " + due.strftime(fmt))
+        put(
+            50,
+            height - 40,
+            f"{seller}  |  {rng.choice(STREETS)}  |  Thank you for your business",
+            8,
+        )
         y = 170
     else:  # boxed two columns, order number close to the invoice number
         c.rect(45, height - 150, width - 90, 105)
-        put(55, 62, "FROM", 7); put(55, 76, seller, 11, True)
-        put(55, 105, "TO", 7); put(55, 119, buyer, 11, True)
-        put(330, 62, "ORDER NUMBER", 7); put(330, 76, order)
-        put(450, 62, "INVOICE NUMBER", 7); put(450, 76, number)
-        put(330, 105, "INVOICE DATE", 7); put(330, 119, issued.strftime(fmt))
-        if due: put(450, 105, "DUE", 7); put(450, 119, due.strftime(fmt))
+        put(55, 62, "FROM", 7)
+        put(55, 76, seller, 11, True)
+        put(55, 105, "TO", 7)
+        put(55, 119, buyer, 11, True)
+        put(330, 62, "ORDER NUMBER", 7)
+        put(330, 76, order)
+        put(450, 62, "INVOICE NUMBER", 7)
+        put(450, 76, number)
+        put(330, 105, "INVOICE DATE", 7)
+        put(330, 119, issued.strftime(fmt))
+        if due:
+            put(450, 105, "DUE", 7)
+            put(450, 119, due.strftime(fmt))
         y = 185
     cols = (width - 210, width - 130, width - 50)
     put(50, y, "Description", 9, True)
@@ -93,12 +153,18 @@ def make(rng: random.Random, layout: int) -> tuple[dict, bytes]:
     for i in items:
         y += 20
         put(50, y, i["description"])
-        for x, v in zip(cols, (str(i["quantity"]), money(i["unit_price"]), money(i["amount"])), strict=True):
+        for x, v in zip(
+            cols, (str(i["quantity"]), money(i["unit_price"]), money(i["amount"])), strict=True
+        ):
             put(x, y, v, right=True)
     y += 35
-    for label, v, bold in (("Subtotal", subtotal, False), (f"{'VAT' if european else 'Tax'} {rate}%", tax, False),
-                           (f"Total {currency}", truth["total"], True)):
-        put(width - 210, y, label, 10, bold); put(width - 50, y, money(v, True), 10, bold, True)
+    for label, v, bold in (
+        ("Subtotal", subtotal, False),
+        (f"{'VAT' if european else 'Tax'} {rate}%", tax, False),
+        (f"Total {currency}", truth["total"], True),
+    ):
+        put(width - 210, y, label, 10, bold)
+        put(width - 50, y, money(v, True), 10, bold, True)
         y += 17
     c.save()
     return truth, buf.getvalue()

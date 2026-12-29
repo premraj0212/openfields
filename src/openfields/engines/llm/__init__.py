@@ -7,17 +7,17 @@ from typing import Any
 
 import httpx
 
-from docloop.engines.llm.base import LLM, LLMError
-from docloop.engines.llm.ollama import DEFAULT_URL, Ollama
-from docloop.engines.llm.openai_compatible import OpenAICompatible
+from openfields.engines.llm.base import LLM, LLMError
+from openfields.engines.llm.ollama import DEFAULT_URL, Ollama
+from openfields.engines.llm.openai_compatible import OpenAICompatible
 
 
 def _ollama_url() -> str:
-    return os.environ.get("DOCLOOP_OLLAMA_URL", DEFAULT_URL).rstrip("/")
+    return os.environ.get("OPENFIELDS_OLLAMA_URL", DEFAULT_URL).rstrip("/")
 
 
 def _openai() -> tuple[str | None, str | None]:
-    return os.environ.get("DOCLOOP_OPENAI_URL"), os.environ.get("DOCLOOP_OPENAI_KEY")
+    return os.environ.get("OPENFIELDS_OPENAI_URL"), os.environ.get("OPENFIELDS_OPENAI_KEY")
 
 
 def connect(model: str) -> LLM:
@@ -27,7 +27,7 @@ def connect(model: str) -> LLM:
     if provider == "openai" and name:
         url, key = _openai()
         if not url:
-            raise LLMError("Set DOCLOOP_OPENAI_URL to use this model")
+            raise LLMError("Set OPENFIELDS_OPENAI_URL to use this model")
         return OpenAICompatible(name, url, key)
     raise LLMError(f"Unknown model: {model}")
 

@@ -3,10 +3,10 @@
 ```bash
 uv sync                                  # Python side
 uv run pytest                            # no model needed, takes seconds
-cd web && npm install && npm run dev     # web side, expects `uv run docloop start` running
+cd web && npm install && npm run dev     # web side, expects `uv run openfields start` running
 ```
 
-Good first contributions: a new template in `src/docloop/projects/templates.py`, an OCR engine beside
+Good first contributions: a new template in `src/openfields/projects/templates.py`, an OCR engine beside
 `engines/ocr/rapid.py`, or an awkward document (invented data only) that extracts badly.
 
 Two rules:

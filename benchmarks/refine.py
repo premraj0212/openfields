@@ -12,15 +12,15 @@ import json
 import pyarrow.parquet as pq
 from run import CACHE, HERE, SPLITS, receipts
 
-from docloop.engines.llm import connect
-from docloop.engines.ocr.rapid import RapidOCREngine
-from docloop.evaluate import summarise
-from docloop.pipeline.extract import extract
-from docloop.pipeline.prompt import render_text
-from docloop.pipeline.read import read_document
-from docloop.pipeline.trace import parse_number
-from docloop.projects.examples import as_printed, choose
-from docloop.projects.templates import TEMPLATES
+from openfields.engines.llm import connect
+from openfields.engines.ocr.rapid import RapidOCREngine
+from openfields.evaluate import summarise
+from openfields.pipeline.extract import extract
+from openfields.pipeline.prompt import render_text
+from openfields.pipeline.read import read_document
+from openfields.pipeline.trace import parse_number
+from openfields.projects.examples import as_printed, choose
+from openfields.projects.templates import TEMPLATES
 
 FIELDS = TEMPLATES["receipt"]
 
@@ -32,13 +32,18 @@ def full_truth(raw: str, basic: dict) -> dict:
     menu = json.loads(raw)["gt_parse"].get("menu") or []
     items = []
     for m in menu if isinstance(menu, list) else [menu]:
-        if isinstance(m, dict) and (amount := parse_number(first(m.get("price")) or "")) is not None:
-            items.append({
-                "description": str(first(m.get("nm"))),
-                "quantity": parse_number(first(m.get("cnt")) or "", measure=True),
-                "unit_price": parse_number(first(m.get("unitprice")) or ""),
-                "amount": amount,
-            })
+        if (
+            isinstance(m, dict)
+            and (amount := parse_number(first(m.get("price")) or "")) is not None
+        ):
+            items.append(
+                {
+                    "description": str(first(m.get("nm"))),
+                    "quantity": parse_number(first(m.get("cnt")) or "", measure=True),
+                    "unit_price": parse_number(first(m.get("unitprice")) or ""),
+                    "amount": amount,
+                }
+            )
     return {**{f.name: None for f in FIELDS}, **basic, "line_items": items}
 
 
@@ -67,14 +72,19 @@ def main() -> None:
         helped.append((t, two))
         cells.append({"file": docs[i][0].name, "want": t, "alone": one, "with_examples": two})
     result = {
-        "model": a.model, "split": a.split, "documents": a.count,
-        "alone": summarise(FIELDS, plain), "with_examples": summarise(FIELDS, helped),
+        "model": a.model,
+        "split": a.split,
+        "documents": a.count,
+        "alone": summarise(FIELDS, plain),
+        "with_examples": summarise(FIELDS, helped),
     }
     print(json.dumps(result))
     result["answers"] = cells
     folder = HERE / "results" if a.split == "test" else CACHE
     folder.mkdir(exist_ok=True)
-    (folder / f"refine-{a.model.split('/')[-1].replace(':', '-')}.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
+    (folder / f"refine-{a.model.split('/')[-1].replace(':', '-')}.json").write_text(
+        json.dumps(result, indent=1, ensure_ascii=False) + "\n"
+    )
 
 
 if __name__ == "__main__":

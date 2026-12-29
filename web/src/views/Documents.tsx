@@ -49,7 +49,7 @@ export function Documents({ project }: { project: Project }) {
           <div className="border-2 border-dashed border-line rounded-lg px-6 py-20 text-center">
             <FileUp size={40} className="mx-auto text-link" aria-hidden />
             <h2 className="text-xl mt-4">Drop PDFs, scans or photos here</h2>
-            <p className="text-soft mt-1 mb-6">DocLoop reads them on your own machines and fills in {project.fields.length} {project.fields.length === 1 ? "field" : "fields"}.</p>
+            <p className="text-soft mt-1 mb-6">OpenFields reads them on your own machines and fills in {project.fields.length} {project.fields.length === 1 ? "field" : "fields"}.</p>
             <button className="btn btn-main" disabled={act.busy} onClick={() => picker.current?.click()}>{act.busy ? "Adding…" : "Choose files"}</button>
           </div>
         )}

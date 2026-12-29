@@ -6,17 +6,17 @@ import logging
 import threading
 from collections.abc import Callable
 
-from docloop.db import NotFound, Store
-from docloop.engines import llm as engines
-from docloop.engines.llm.base import LLM, LLMError
-from docloop.evaluate import summarise
-from docloop.pipeline.extract import Extraction, extract
-from docloop.pipeline.prompt import render_text
-from docloop.pipeline.read import Document, OCREngine, UnreadableDocument, read_document
-from docloop.projects.examples import Example, as_printed, choose, withhold_untraced
-from docloop.projects.fields import FieldDef
+from openfields.db import NotFound, Store
+from openfields.engines import llm as engines
+from openfields.engines.llm.base import LLM, LLMError
+from openfields.evaluate import summarise
+from openfields.pipeline.extract import Extraction, extract
+from openfields.pipeline.prompt import render_text
+from openfields.pipeline.read import Document, OCREngine, UnreadableDocument, read_document
+from openfields.projects.examples import Example, as_printed, choose, withhold_untraced
+from openfields.projects.fields import FieldDef
 
-log = logging.getLogger("docloop")
+log = logging.getLogger("openfields")
 
 
 class Worker:
@@ -25,7 +25,7 @@ class Worker:
     ):
         self.store, self.ocr, self.llm_factory, self.max_pages = store, ocr, llm_factory, max_pages
         self._wake, self._stop = threading.Event(), threading.Event()
-        self._thread = threading.Thread(target=self._run, name="docloop-worker", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="openfields-worker", daemon=True)
 
     def start(self) -> None:
         self.store.requeue_interrupted()

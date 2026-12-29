@@ -16,24 +16,24 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from docloop import __version__
-from docloop.api import public, session
-from docloop.db import NotFound, Store
-from docloop.engines import llm as engines
-from docloop.engines.llm.base import LLM
-from docloop.export import training_files
-from docloop.pipeline.extract import assess, coerce
-from docloop.pipeline.prompt import instruction_for
-from docloop.pipeline.read import (
+from openfields import __version__
+from openfields.api import public, session
+from openfields.db import NotFound, Store
+from openfields.engines import llm as engines
+from openfields.engines.llm.base import LLM
+from openfields.export import training_files
+from openfields.pipeline.extract import assess, coerce
+from openfields.pipeline.prompt import instruction_for
+from openfields.pipeline.read import (
     IMAGE_SUFFIXES,
     Document,
     OCREngine,
     UnreadableDocument,
     render_page,
 )
-from docloop.projects.fields import FieldDef, unique_names
-from docloop.projects.templates import TEMPLATES
-from docloop.worker import Worker, example_pool
+from openfields.projects.fields import FieldDef, unique_names
+from openfields.projects.templates import TEMPLATES
+from openfields.worker import Worker, example_pool
 
 ALLOWED_SUFFIXES = IMAGE_SUFFIXES | {".pdf"}
 MAX_EVALUATED = 30
@@ -41,7 +41,7 @@ MAX_EVALUATED = 30
 
 @dataclass
 class Settings:
-    data: Path = field(default_factory=lambda: Path.home() / ".docloop")
+    data: Path = field(default_factory=lambda: Path.home() / ".openfields")
     max_pages: int = 10
     max_upload_mb: int = 25
     hosts: tuple[str, ...] = ("127.0.0.1", "localhost", "[::1]")
@@ -94,7 +94,7 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings()
     if ocr is None:
-        from docloop.engines.ocr.rapid import RapidOCREngine
+        from openfields.engines.ocr.rapid import RapidOCREngine
 
         ocr = RapidOCREngine()
     if llm_factory is None:
@@ -110,7 +110,7 @@ def create_app(
         store.close()
 
     app = FastAPI(
-        title="DocLoop", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None
+        title="OpenFields", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.state.store, app.state.worker, app.state.settings = store, worker, settings
     app.state.sessions = sessions = session.Sessions(settings.password)
@@ -130,8 +130,8 @@ def create_app(
             return JSONResponse({"detail": "Unknown host"}, 400)
         # Browsers cannot add this header across sites without permission we never give.
         changes = request.method not in ("GET", "HEAD", "OPTIONS")
-        if path.startswith("/api/") and changes and "x-docloop" not in request.headers:
-            return JSONResponse({"detail": "Missing X-DocLoop header"}, 403)
+        if path.startswith("/api/") and changes and "x-openfields" not in request.headers:
+            return JSONResponse({"detail": "Missing X-OpenFields header"}, 403)
         response = await call_next(request)
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -304,7 +304,7 @@ def create_app(
     def api_reference():  # served from this machine, so it also works offline
         return get_swagger_ui_html(
             openapi_url="/openapi.json",
-            title="DocLoop API",
+            title="OpenFields API",
             swagger_js_url="/swagger/swagger-ui-bundle.js",
             swagger_css_url="/swagger/swagger-ui.css",
             swagger_favicon_url="data:,",

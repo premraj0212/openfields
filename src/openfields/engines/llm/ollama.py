@@ -4,7 +4,7 @@ from typing import Any
 
 import httpx
 
-from docloop.engines.llm.base import LLMError
+from openfields.engines.llm.base import LLMError
 
 DEFAULT_URL = "http://127.0.0.1:11434"
 

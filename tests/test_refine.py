@@ -1,10 +1,10 @@
 import json
 
-from docloop.evaluate import same, summarise
-from docloop.export import training_files
-from docloop.pipeline.extract import coerce
-from docloop.projects.examples import as_printed, choose
-from docloop.projects.fields import FieldDef
+from openfields.evaluate import same, summarise
+from openfields.export import training_files
+from openfields.pipeline.extract import coerce
+from openfields.projects.examples import as_printed, choose
+from openfields.projects.fields import FieldDef
 from tests.test_fields_prompt import line
 
 FIELDS = [

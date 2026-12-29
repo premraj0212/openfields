@@ -2,5 +2,5 @@
 .venv
 **/node_modules
 benchmarks/.cache
-src/docloop/static
+src/openfields/static
 data
