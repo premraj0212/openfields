@@ -156,7 +156,14 @@ def test_password_protects_the_ui_but_not_keyed_calls(tmp_path, llm):  # noqa: F
 
 def test_api_never_returns_values_that_only_exist_in_examples(client, tmp_path, llm):  # noqa: F811
     slug = project(client)["slug"]
-    approve(client, slug, pdf(tmp_path / "a.pdf", 1), customer="Private Customer Ltd")
+    approve(
+        client,
+        slug,
+        pdf(tmp_path / "a.pdf", 1),
+        customer="Private Customer Ltd",
+        total=4321.5,
+        due_date="2031-01-02",
+    )
     client.post(f"/api/projects/{slug}/versions")
     key = client.post(f"/api/projects/{slug}/keys", json={"name": "x"}).json()["key"]
     api = TestClient(
@@ -165,10 +172,12 @@ def test_api_never_returns_values_that_only_exist_in_examples(client, tmp_path, 
     llm.reply = {
         **llm.reply,
         "customer": "Name: Private Customer Ltd",
+        "total": "4321.5",
+        "due_date": "2031-01-02",
         "line_items": [{"description": "Private Customer Ltd", "amount": "1"}],
     }
     body = send(api, slug, pdf(tmp_path / "b.pdf", 1)).json()
-    assert "Private Customer" not in str(body)
+    assert not any(x in str(body) for x in ("Private Customer", "4321", "2031"))
     assert body["review"]["customer"] == [
         "Withheld: this came from an example, not from the document"
     ]
