@@ -5,6 +5,7 @@ from __future__ import annotations
 import ipaddress
 import secrets
 import time
+from collections import deque
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -12,7 +13,9 @@ from pydantic import BaseModel, Field
 COOKIE = "docloop_session"
 LASTS = 7 * 24 * 3600
 TRIES, WINDOW = 10, 60  # wrong passwords allowed per address, and in how many seconds
-REMEMBERED = 10_000  # addresses
+EVERYONE = (
+    300  # wrong passwords in that time from all addresses, before only one a second is allowed
+)
 
 router = APIRouter()
 
@@ -25,21 +28,21 @@ class Sessions:
     def __init__(self, password: str | None):
         self.password = password
         self._ends: dict[str, float] = {}
-        self._wrong: dict[str, list[float]] = {}
+        self._wrong: deque[tuple[float, str]] = deque()  # when, and from where
 
     def start(self, given: str, address: str) -> str | None:
         """A new session, or None when the password is wrong."""
         now = time.monotonic()
         address = _network(address)
-        recent = [t for t in self._wrong.pop(address, []) if now - t <= WINDOW]
-        if recent:
-            self._wrong[address] = recent  # back in at the end, so the oldest are first
-        if len(recent) >= TRIES:  # per address, so nobody can lock the others out
+        while self._wrong and now - self._wrong[0][0] > WINDOW:
+            self._wrong.popleft()
+        # Per address, so nobody can lock the others out. The second rule holds when addresses are
+        # many or made up. It slows everyone down but refuses nobody for long.
+        many = sum(a == address for _, a in self._wrong) >= TRIES
+        if many or (len(self._wrong) >= EVERYONE and now - self._wrong[-1][0] < 1):
             raise HTTPException(429, "Too many wrong passwords. Wait a minute, then try again.")
         if not secrets.compare_digest(given.encode(), (self.password or "").encode()):
-            self._wrong[address] = [*recent, now]
-            if len(self._wrong) > REMEMBERED:
-                del self._wrong[next(iter(self._wrong))]
+            self._wrong.append((now, address))
             return None
         self._ends = {k: end for k, end in self._ends.items() if end > now}
         token = secrets.token_urlsafe(32)

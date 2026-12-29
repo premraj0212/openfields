@@ -63,17 +63,29 @@ def test_guessing_is_slowed_down(client, monkeypatch):
     assert sign_in(client).status_code == 200
 
 
-def test_one_guesser_does_not_lock_out_the_others(monkeypatch):
-    monkeypatch.setattr(session, "REMEMBERED", 3)
+def test_one_guesser_does_not_lock_out_the_others():
     s = session.Sessions(PASSWORD)
     for i in range(10):
         s.start("wrong", f"2001:db8::{i}")
     with pytest.raises(session.HTTPException):
         s.start(PASSWORD, "2001:db8::ffff")  # same network
     assert s.start(PASSWORD, "192.168.1.5")
-    for i in range(20):
-        s.start("wrong", f"10.0.0.{i}")
-    assert len(s._wrong) == 3
+
+
+def test_many_addresses_do_not_get_many_guesses(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(session.time, "monotonic", lambda: now[0])
+    s, tried = session.Sessions(PASSWORD), 0
+    for i in range(5000):  # 100 a second for 50 seconds, each from a new address
+        now[0] += 0.01
+        try:
+            s.start("wrong", f"10.0.{i // 250}.{i % 250}")
+            tried += 1
+        except session.HTTPException:
+            pass
+    assert tried < 360 and len(s._wrong) == tried
+    now[0] += 1
+    assert s.start(PASSWORD, "192.168.1.5")  # the owner can still get in
 
 
 def test_sessions_end_after_a_week(client, monkeypatch):
