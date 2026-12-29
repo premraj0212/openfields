@@ -1,0 +1,10 @@
+OpenFields
+Copyright 2026 premraj0212 and the OpenFields contributors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+The web app includes third-party software and fonts. Their licences are in
+openfields/static/third-party-licenses.txt inside the installed package.
+
+benchmarks/results contains text from receipts in the CORD dataset
+(https://github.com/clovaai/cord), by NAVER Corp., used under CC BY 4.0.

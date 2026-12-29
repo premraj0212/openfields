@@ -1,5 +1,8 @@
 # OpenFields
 
+[![Tests](https://github.com/premraj0212/openfields/actions/workflows/ci.yml/badge.svg)](https://github.com/premraj0212/openfields/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
+
 **Turn documents into a private API. Runs on your laptop. Fix a mistake once and it learns from it.**
 
 OpenFields reads invoices, receipts and your own kinds of document with OCR and a small local language
@@ -162,4 +165,7 @@ each. To use an Ollama outside Docker, with your graphics card, add
 An awkward layout that extracts badly is the most useful thing you can bring, as long as the data is
 invented. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Apache-2.0. The models you use have their own licences.
+## Licence
+
+[Apache 2.0](LICENSE): free to use, change and share, also commercially. [NOTICE](NOTICE) credits the
+work OpenFields includes. The models you download have their own licences.

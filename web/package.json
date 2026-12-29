@@ -1,11 +1,12 @@
 {
   "name": "openfields-web",
   "private": true,
+  "license": "Apache-2.0",
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node copy-swagger.mjs"
+    "build": "tsc --noEmit && vite build && node finish-build.mjs"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^6.0.1",

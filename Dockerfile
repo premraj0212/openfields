@@ -10,7 +10,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
 RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY pyproject.toml uv.lock README.md LICENSE NOTICE ./
 COPY src ./src
 COPY --from=web /app/src/openfields/static ./src/openfields/static
 RUN uv sync --frozen --no-dev && useradd --create-home openfields && mkdir /data && chown openfields /data

@@ -1,10 +1,21 @@
 [project]
 name = "openfields"
 version = "0.1.0"
-description = "Turn documents into a private extraction API, on your own machine."
+description = "Open source intelligent document processing (IDP) on your own machine: OCR, small local LLMs, visual review and an API."
 readme = "README.md"
 license = "Apache-2.0"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "premraj0212" }]
+keywords = ["idp", "intelligent-document-processing", "document-extraction", "ocr", "llm", "ollama", "invoice", "receipt", "self-hosted"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+]
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115",
@@ -21,6 +32,11 @@ dependencies = [
   "typer>=0.12",
   "uvicorn>=0.30",
 ]
+
+[project.urls]
+Homepage = "https://github.com/premraj0212/openfields"
+Issues = "https://github.com/premraj0212/openfields/issues"
+Security = "https://github.com/premraj0212/openfields/security/policy"
 
 [project.scripts]
 openfields = "openfields.cli:app"
