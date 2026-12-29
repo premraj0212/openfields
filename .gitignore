@@ -10,3 +10,4 @@ node_modules/
 /data/
 /benchmarks/.cache/
 /src/docloop/static/
+.claude/

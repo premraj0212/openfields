@@ -56,9 +56,11 @@ def withhold_untraced(result: Extraction, fields: list[FieldDef], document: Docu
 
     def clean(f: FieldDef, value: Any, top: str, nested: bool = False) -> Any:
         if f.type == "list":
-            return [
+            rows = [
                 {c.name: clean(c, row.get(c.name), top, True) for c in f.columns} for row in value
             ]
+            # An empty row would still reveal how many the model wrote.
+            return [r for r in rows if any(v not in (None, True, False) for v in r.values())]
         if value is None or f.type == "boolean":
             return value
         if f.name == "currency" and not nested and value in CURRENCIES:

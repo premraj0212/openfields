@@ -11,6 +11,12 @@ What DocLoop does to protect documents:
 - Files sent to the API are deleted once processed. Results are removed after 24 hours.
 - PDF text that a reader cannot see is ignored, because it could be used to feed the model false values.
 
+- API callers only get values found in the document they sent, never text from your examples.
+
+That last protection is strong but not absolute: someone with an API key could still coax a few bits
+of information out of a model that has seen your examples. If you do not trust the callers, publish
+without examples.
+
 What it does not do: encrypt the data folder, provide separate user accounts, or add HTTPS. Use disk
 encryption, and put a reverse proxy with HTTPS in front if you share it beyond a trusted network.
 

@@ -43,7 +43,8 @@ export function Review({ project, id }: { project: Project; id: string }) {
     const f = active ? doc?.fields[active] : undefined;
     return (f?.lines ?? []).map((i) => ({ ...doc!.lines[i], check: !!f!.reasons.length }));
   }, [doc, active]);
-  useEffect(() => { pages.current?.querySelector(".mark")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [marks]);
+  const [shown, setShown] = useState(0); // page images loaded so far; positions are wrong before that
+  useEffect(() => { pages.current?.querySelector(".mark")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [marks, shown]);
 
   /** Clicking text on the page puts it in the field being edited. */
   const take = (t: string) => {
@@ -58,7 +59,7 @@ export function Review({ project, id }: { project: Project; id: string }) {
       <div ref={pages} className="bg-desk-deep overflow-auto p-4 md:p-8 max-h-[55dvh] lg:max-h-none border-4 border-paper" tabIndex={0} aria-label="Document pages">
         {Array.from({ length: Math.max(doc.pages, 1) }, (_, p) => (
           <div key={p} className="relative mx-auto max-w-3xl mb-6 bg-paper shadow-[4px_6px_0_rgb(22_34_79/0.16)]">
-            <img src={`/api/documents/${id}/pages/${p}`} alt={`Page ${p + 1} of ${doc.filename}`} className="block w-full" />
+            <img src={`/api/documents/${id}/pages/${p}`} alt={`Page ${p + 1} of ${doc.filename}`} className="block w-full" onLoad={() => setShown((n) => n + 1)} />
             {marks.filter((m) => m.page === p).map((m, i) => (
               <span key={`${active}-${i}`} className={`mark ${m.check ? "mark-check" : ""}`} style={place(m.box, 0.005)} />
             ))}
@@ -79,11 +80,11 @@ export function Review({ project, id }: { project: Project; id: string }) {
           {!doc.data && doc.status !== "failed" && <p className="text-pen">Reading this document…</p>}
           <Problem>{doc.error}</Problem>
           {doc.warnings.map((w) => <Problem key={w}>{w}</Problem>)}
-          {doc.data && project.fields.map((f) => {
+          {doc.data && <div className="grid grid-cols-2 gap-x-6">{project.fields.map((f) => {
             const found = doc.fields[f.name];
             const reasons = JSON.stringify(draft[f.name]) === JSON.stringify(doc.data![f.name]) ? found?.reasons ?? [] : [];
             return (
-              <div key={f.name} onFocusCapture={() => setActive(f.name)} className={`px-3 -mx-3 py-2.5 ${active === f.name ? "bg-sheet" : ""}`}>
+              <div key={f.name} onFocusCapture={() => setActive(f.name)} className={`px-3 -mx-3 py-2 ${f.type === "list" || f.type === "text" && f.name !== "currency" ? "col-span-2" : ""} ${active === f.name ? "bg-sheet" : ""}`}>
                 <label htmlFor={f.name} className="text-soft" title={f.description}>{label(f.name)}</label>
                 {f.type === "list"
                   ? <Rows field={f} rows={(draft[f.name] as Row[]) ?? []} onChange={(rows) => setDraft((d) => ({ ...d, [f.name]: rows }))} />
@@ -96,7 +97,7 @@ export function Review({ project, id }: { project: Project; id: string }) {
                 {reasons.length > 0 && <p id={`${f.name}-why`} className="mt-1.5 text-sm"><span className="tag tag-check">{reasons.join(". ")}</span></p>}
               </div>
             );
-          })}
+          })}</div>}
         </div>
         {doc.data && (
           <div className="border-t-2 border-desk px-5 md:px-8 py-4 flex flex-wrap items-center gap-3 sticky bottom-0 bg-paper">
