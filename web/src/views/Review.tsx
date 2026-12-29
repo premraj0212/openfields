@@ -44,7 +44,16 @@ export function Review({ project, id }: { project: Project; id: string }) {
     return (f?.lines ?? []).map((i) => ({ ...doc!.lines[i], check: !!f!.reasons.length }));
   }, [doc, active]);
   const [shown, setShown] = useState(0); // page images loaded so far; positions are wrong before that
-  useEffect(() => { pages.current?.querySelector(".mark")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [marks, shown]);
+  useEffect(() => { // scroll the page pane only; scrollIntoView would move the whole window
+    const pane = pages.current;
+    const mark = pane?.querySelector(".mark");
+    if (!pane || !mark) return;
+    const from = pane.getBoundingClientRect();
+    const to = mark.getBoundingClientRect();
+    if (to.top > from.top + 20 && to.bottom < from.bottom - 20) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pane.scrollBy({ top: to.top - from.top - from.height / 2, behavior: still ? "auto" : "smooth" });
+  }, [marks, shown]);
 
   /** Clicking text on the page puts it in the field being edited. */
   const take = (t: string) => {
@@ -55,7 +64,7 @@ export function Review({ project, id }: { project: Project; id: string }) {
   if (error) return <div className="p-8"><Problem>{error}</Problem></div>;
   if (!doc) return null;
   return (
-    <div className="flex-1 grid lg:grid-cols-[minmax(0,1.25fr)_minmax(26rem,1fr)] lg:h-[calc(100dvh-4rem)]">
+    <div className="flex-1 grid lg:grid-cols-[minmax(0,1.25fr)_minmax(26rem,1fr)] lg:min-h-0">
       <div ref={pages} className="bg-desk-deep overflow-auto p-4 md:p-8 max-h-[55dvh] lg:max-h-none border-4 border-paper" tabIndex={0} aria-label="Document pages">
         {Array.from({ length: Math.max(doc.pages, 1) }, (_, p) => (
           <div key={p} className="relative mx-auto max-w-3xl mb-6 bg-paper shadow-[4px_6px_0_rgb(22_34_79/0.16)]">

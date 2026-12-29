@@ -7,7 +7,7 @@ function Code({ children }: { children: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="relative bg-ink text-white my-3">
-      <pre className="overflow-x-auto p-4 pr-24 font-mono text-[0.9rem] leading-relaxed">{children}</pre>
+      <pre className="overflow-x-auto p-4 pt-12 font-mono text-[0.9rem] leading-relaxed">{children}</pre>
       <button className="absolute top-3 right-3 bg-white text-ink px-2.5 py-1 font-semibold text-sm" onClick={async () => { await navigator.clipboard.writeText(children); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? "Copied" : "Copy"}</button>
     </div>
   );
@@ -28,11 +28,11 @@ export function Publish({ project }: { project: Project }) {
   const url = `${location.origin}/v1/projects/${project.slug}/extract`;
   const key = fresh ?? "YOUR_KEY";
   const code = lang === "curl"
-    ? `curl ${url} \\\n  -H "Authorization: Bearer ${key}" \\\n  -F file=@document.pdf`
+    ? `curl -F file=@document.pdf \\\n  -H "Authorization: Bearer ${key}" \\\n  ${url}`
     : `import httpx\n\nwith open("document.pdf", "rb") as f:\n    reply = httpx.post(\n        "${url}",\n        headers={"Authorization": "Bearer ${key}"},\n        files={"file": f},\n        timeout=180,\n    )\nprint(reply.json()["data"])`;
   return (
-    <div className="px-5 py-8 md:px-8 grid gap-x-16 gap-y-12 lg:grid-cols-2 max-w-7xl w-full">
-      <section>
+    <div className="px-5 py-8 md:px-8 grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-2 max-w-7xl w-full">
+      <section className="min-w-0">
         <h2 className="text-2xl">{live ? `Version ${live.number} is live` : "Not published yet"}</h2>
         <p className="text-soft mt-1 max-w-xl">Publishing freezes the fields, the instructions and the choice of model. You can keep editing without changing what your software gets back.</p>
         <label className={`flex gap-3 items-baseline mt-5 max-w-xl ${approved ? "" : "opacity-50"}`}>
@@ -42,11 +42,11 @@ export function Publish({ project }: { project: Project }) {
         <button className="btn btn-main mt-5" disabled={act.busy} onClick={() => act.run(async () => { await api(`${base}/versions`, "POST", { examples }); await versions.load(); })}>{live ? "Publish a new version" : "Publish"}</button>
         <Problem>{act.error ?? versions.error}</Problem>
         {!!versions.data?.length && (
-          <table className="table w-full mt-8"><thead><tr><th>Version</th><th>Published</th><th>Model</th><th>Examples</th><th /></tr></thead>
+          <div className="overflow-x-auto mt-8"><table className="table w-full"><thead><tr><th>Version</th><th>Published</th><th>Model</th><th>Examples</th><th /></tr></thead>
             <tbody>{versions.data.map((v) => (
               <tr key={v.number}><td><b>{v.number}</b></td><td>{when(v.created)}</td><td>{v.model.replace(/^\w+\//, "")}</td><td>{v.examples}</td>
                 <td className="text-right">{v.active ? <span className="text-done font-semibold">Live</span> : <button className="btn-quiet" onClick={() => act.run(async () => { await api(`${base}/versions/${v.number}/activate`, "POST"); await versions.load(); })}>Make live</button>}</td></tr>))}
-            </tbody></table>
+            </tbody></table></div>
         )}
         <div className="mt-12 border-t border-desk pt-6">
           <h2 className="text-2xl">Fine-tune your own model</h2>
@@ -55,7 +55,7 @@ export function Publish({ project }: { project: Project }) {
             : <p className="mt-3">Approve a document to create some.</p>}
         </div>
       </section>
-      <section>
+      <section className="min-w-0">
         <h2 className="text-2xl">Call it from your software</h2>
         <div className="flex gap-5 mt-3" role="group" aria-label="Language">
           {(["curl", "python"] as const).map((l) => <button key={l} aria-pressed={lang === l} className={lang === l ? "font-bold tag-mark px-1" : "btn-quiet"} onClick={() => setLang(l)}>{l === "curl" ? "curl" : "Python"}</button>)}
