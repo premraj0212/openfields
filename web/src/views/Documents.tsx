@@ -27,7 +27,7 @@ export function Documents({ project }: { project: Project }) {
   };
   const next = docs?.find((d) => d.status === "review");
   return (
-    <div className="flex-1 px-5 py-8 md:px-8" onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+    <div className="flex-1 min-w-0 w-full px-5 py-8 md:px-8" onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
       <div className={`border-2 border-dashed p-6 flex flex-wrap items-center gap-4 ${over ? "border-pen bg-marker/40" : "border-desk-deep bg-sheet"} ${docs?.length === 0 ? "py-20 justify-center" : ""}`}>
         <button className="btn btn-main" disabled={act.busy} onClick={() => picker.current?.click()}>{act.busy ? "Adding…" : "Add documents"}</button>
@@ -38,7 +38,7 @@ export function Documents({ project }: { project: Project }) {
       <Problem>{act.error ?? error}</Problem>
       {!!docs?.length && (
         <div className="overflow-x-auto mt-6">
-          <table className="table w-full min-w-lg">
+          <table className="table w-full">
             <thead><tr><th>Document</th><th>Status</th><th>Added</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>{docs.toReversed().map((d) => (
               <tr key={d.id}>
