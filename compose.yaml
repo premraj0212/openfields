@@ -1,0 +1,17 @@
+# DOCLOOP_PASSWORD=choose-a-password docker compose up
+# On a Mac, run Ollama outside Docker instead, because containers cannot use the Mac's GPU:
+# set DOCLOOP_OLLAMA_URL=http://host.docker.internal:11434 and start only the docloop service.
+services:
+  docloop:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DOCLOOP_PASSWORD: ${DOCLOOP_PASSWORD:?Set DOCLOOP_PASSWORD first}
+      DOCLOOP_OLLAMA_URL: ${DOCLOOP_OLLAMA_URL:-http://ollama:11434}
+    volumes: ["docloop:/data"]
+  ollama:
+    image: ollama/ollama
+    volumes: ["models:/root/.ollama"]
+volumes:
+  docloop:
+  models:

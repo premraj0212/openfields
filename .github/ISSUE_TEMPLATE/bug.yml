@@ -1,0 +1,10 @@
+name: Bug
+description: Something does not work
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "Please do not attach real documents." }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Output of `docloop doctor`", render: text }
+  - type: input
+    attributes: { label: Model and operating system }

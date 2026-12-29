@@ -73,7 +73,7 @@ TEMPLATES: dict[str, list[FieldDef]] = {
                 FieldDef(
                     name="amount",
                     type="number",
-                    description="Price in the last column on the product's line, without multiplying",
+                    description="Price in the last column of the product's line, as printed",
                 ),
             ],
         ),

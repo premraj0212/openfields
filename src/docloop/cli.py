@@ -13,6 +13,7 @@ from docloop.pipeline.read import UnreadableDocument, read_document
 from docloop.projects.templates import TEMPLATES
 
 DEFAULT_MODEL = "ollama/qwen3.5:4b"
+DATA_FOLDER = Path.home() / ".docloop"
 
 app = typer.Typer(no_args_is_help=True, help="Turn documents into a private extraction API.")
 
@@ -48,7 +49,7 @@ def extract(
 def start(
     host: Annotated[str, typer.Option(help="Use 0.0.0.0 to share on your network")] = "127.0.0.1",
     port: int = 8000,
-    data: Annotated[Path, typer.Option(help="Where documents are kept")] = Path.home() / ".docloop",
+    data: Annotated[Path, typer.Option(help="Where documents are kept")] = DATA_FOLDER,
     open_browser: Annotated[bool, typer.Option("--open/--no-open")] = True,
 ) -> None:
     """Start the web app and the API."""
