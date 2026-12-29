@@ -50,6 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t docloop .
+      - run: docker build -t docloop-ollama -f ollama.Dockerfile . && docker run --rm docloop-ollama --version
       - name: Check that the container answers and asks for the password
         run: |
           docker run -d -p 8000:8000 -e DOCLOOP_PASSWORD=test-only docloop

@@ -63,6 +63,9 @@ Measured on documents kept aside during development, 40 of each, on a Mac with a
 | **qwen3.5:4b** (default) | 360 of 360 | 66 of 76 | 0.79 | 10.5 / 4.3 |
 | qwen3.5:2b | 356 of 360 | 58 of 76 | 0.69 | 7.4 / 3.2 |
 | granite4.2:3b | 348 of 360 | 52 of 76 | 0.75 | 7.4 / 3.7 |
+| gemma4 (8B) | 355 of 360 | 66 of 76 | 0.83 | 12.0 / 4.4 |
+
+Times are medians: over 40 documents of each kind, or 10 for gemma4.
 
 **Do corrections help?** Reading the same 40 receipts with the default model, first alone and then with
 other corrected receipts as examples, right values went from **160 to 184 of 240**. Shop names (25 to
@@ -122,21 +125,25 @@ For what is and is not protected, read [SECURITY.md](SECURITY.md).
 
 ### Docker
 
-Put your settings in a file named `.env` beside `compose.yaml`:
+This keeps everything in Docker: DocLoop, Ollama, the model and your documents. Put a password of at
+least 8 characters in a file named `.env` beside `compose.yaml`:
 
 ```
 DOCLOOP_PASSWORD=choose-a-password
-DOCLOOP_OLLAMA_URL=http://host.docker.internal:11434
 ```
 
 ```bash
-docker compose up -d --build docloop
+docker compose up -d --build
 ```
 
-Open `http://localhost:8000` and sign in with that password and any user name. This uses the Ollama
-already on your computer, which is the fast option on a Mac because containers cannot use its GPU. To
-run Ollama in Docker too, leave out the second line of `.env`, start everything with
-`docker compose up -d --build`, then run `docker compose exec ollama ollama pull qwen3.5:4b`.
+```bash
+docker compose exec ollama ollama pull qwen3.5:4b
+```
+
+Open `http://localhost:8000` and sign in with that password and any user name. Give Docker at least
+8 GB of memory. The model runs on the processor here: on the Mac above, invoices took 13 to 16 seconds
+each. To use an Ollama outside Docker, with your graphics card, add
+`DOCLOOP_OLLAMA_URL=http://host.docker.internal:11434` to `.env` and start only the `docloop` service.
 
 ## Contributing
 
