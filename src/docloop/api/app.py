@@ -13,7 +13,9 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from docloop import __version__
@@ -109,7 +111,9 @@ def create_app(
         worker.stop()
         store.close()
 
-    app = FastAPI(title="DocLoop", version=__version__, lifespan=lifespan)
+    app = FastAPI(
+        title="DocLoop", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None
+    )
     app.state.store, app.state.worker, app.state.settings = store, worker, settings
 
     @app.middleware("http")
@@ -127,7 +131,10 @@ def create_app(
         changes = request.method not in ("GET", "HEAD", "OPTIONS")
         if request.url.path.startswith("/api/") and changes and "x-docloop" not in request.headers:
             return JSONResponse({"detail": "Missing X-DocLoop header"}, 403)
-        return await call_next(request)
+        response = await call_next(request)
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
 
     @app.exception_handler(NotFound)
     async def not_found(*_):
@@ -291,6 +298,23 @@ def create_app(
         image.save(out, "PNG")
         return Response(out.getvalue(), media_type="image/png")
 
+    @app.get("/docs", include_in_schema=False)
+    def api_reference():  # served from this machine, so it also works offline
+        return get_swagger_ui_html(
+            openapi_url="/openapi.json",
+            title="DocLoop API",
+            swagger_js_url="/swagger/swagger-ui-bundle.js",
+            swagger_css_url="/swagger/swagger-ui.css",
+            swagger_favicon_url="data:,",
+        )
+
+    for route in app.routes:
+        if getattr(route, "path", "").startswith("/api/"):
+            route.include_in_schema = False
+
+    static = Path(__file__).parent.parent / "static"
+    if static.is_dir():  # built from web/
+        app.mount("/", StaticFiles(directory=static, html=True))
     return app
 
 

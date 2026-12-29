@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/atkinson-hyperlegible-mono";
+
+/* Paper on a desk. Blue is the pen, yellow marks a source, pink marks something to check. */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  --color-desk: #cfdbd8;
+  --color-desk-deep: #b4c5c1;
+  --color-paper: #ffffff;
+  --color-sheet: #eff4f2;
+  --color-ink: #16224f;
+  --color-pen: #2540c4;
+  --color-soft: #51607a;
+  --color-marker: #ffe14d;
+  --color-check: #ff8fbe;
+  --color-check-ink: #8a1149;
+  --color-done: #17694a;
+}
+
+@layer base {
+  body { @apply bg-desk text-ink font-sans antialiased; font-size: 16px; line-height: 1.45; }
+  h1, h2 { @apply font-bold; letter-spacing: -0.015em; }
+  :focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 font-semibold rounded-md border-2 border-ink bg-paper whitespace-nowrap; }
+  .btn:hover:not(:disabled) { @apply bg-sheet; }
+  .btn:disabled { @apply opacity-45; }
+  .btn-main { @apply bg-pen border-pen text-white; }
+  .btn-main:hover:not(:disabled) { background: #1b319c; }
+  .btn-quiet { @apply text-pen font-semibold underline underline-offset-3 decoration-1; }
+  .btn-quiet:hover { @apply decoration-2; }
+  .input { @apply w-full bg-paper border border-soft/60 rounded-sm px-3 py-2; }
+  .input:focus { @apply border-pen; }
+  .sheet { @apply bg-paper; }
+  .field { @apply relative block w-full bg-transparent border-0 border-b border-soft/40 py-1 text-lg; }
+  .field:focus { @apply border-pen outline-none; box-shadow: 0 1px 0 var(--color-pen); }
+  .table th { @apply text-left font-semibold text-soft pb-2 pr-4; }
+  .table td { @apply border-t border-desk py-2.5 pr-4 align-top; }
+}
+
+/* The marker: slanted ends and a quick left-to-right stroke when a source is shown. */
+.mark { position: absolute; mix-blend-mode: multiply; background: var(--color-marker); transform-origin: left center;
+  clip-path: polygon(0.5% 12%, 99% 0, 100% 86%, 0 100%); animation: stroke 260ms ease-out; }
+.mark-check { background: var(--color-check); }
+.tag { display: inline; padding: 0.05em 0.35em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.tag-check { background: var(--color-check); color: #4d0626; }
+.tag-mark { background: var(--color-marker); }
+@keyframes stroke { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .mark { animation: none; } }

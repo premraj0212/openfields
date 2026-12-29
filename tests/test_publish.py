@@ -211,3 +211,34 @@ def test_files_of_abandoned_jobs_are_deleted(live, client):  # noqa: F811
         store.requeue_interrupted()
     assert store.job(job["id"], p["id"])["status"] == "failed"
     assert not list(store.files.iterdir())
+
+
+def test_withheld_values_leave_no_trace_in_the_reasons():
+    from docloop.pipeline.extract import assess
+    from docloop.pipeline.read import Document
+    from docloop.projects.examples import withhold_untraced
+    from docloop.projects.fields import FieldDef
+    from tests.test_fields_prompt import line
+
+    fields = [
+        FieldDef(name="invoice_date", type="date"),
+        FieldDef(name="due_date", type="date"),
+        FieldDef(name="currency"),
+        FieldDef(name="code"),
+    ]
+    doc = Document(lines=[line("Due 2026-05-01", 0.1, 0.1)], pages_read=1, pages_total=1)
+    data = {"invoice_date": "2026-06-01", "due_date": "2026-05-01", "currency": "EUR", "code": "X7"}
+    r = withhold_untraced(assess(doc, fields, data), fields, doc)
+    assert r.data == {
+        "invoice_date": None,
+        "due_date": "2026-05-01",
+        "currency": "EUR",
+        "code": None,
+    }
+    assert r.fields["due_date"].reasons == []
+
+
+def test_api_reference_is_local_and_lists_only_the_public_api(client):  # noqa: F811
+    assert all(p.startswith("/v1/") for p in client.get("/openapi.json").json()["paths"])
+    page = client.get("/docs").text
+    assert "https://" not in page

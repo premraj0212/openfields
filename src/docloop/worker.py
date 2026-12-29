@@ -92,7 +92,7 @@ class Worker:
                 document, fields, snap["model"], snap["examples"], snap["instruction"]
             )
             if snap["examples"]:
-                withhold_untraced(result, fields, document)
+                result = withhold_untraced(result, fields, document)
             if snap["digest"] and engines.digest(snap["model"]) != snap["digest"]:
                 result.warnings.append("The model has changed since this version was published.")
             self.store.finish_job(job, result.model_dump())

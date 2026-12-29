@@ -34,6 +34,12 @@ def check_rules(data: dict[str, Any]) -> dict[str, str]:
     if all(isinstance(v, int | float) for v in (subtotal, tax, total)):
         if abs(subtotal + tax - total) > max(0.02, abs(total) * 0.0005):
             problems["total"] = "Subtotal plus tax does not equal the total"
+    items = data.get("line_items")
+    amounts = [i.get("amount") for i in items if isinstance(i, dict)] if items else []
+    if amounts and all(isinstance(a, int | float) for a in amounts):
+        targets = [v for v in (subtotal, total) if isinstance(v, int | float)]
+        if targets and all(abs(sum(amounts) - t) > max(0.02, abs(t) * 0.0005) for t in targets):
+            problems.setdefault("total", "Line items do not add up to the subtotal or total")
     issued, due = data.get("invoice_date"), data.get("due_date")
     if is_iso_date(issued) and is_iso_date(due) and due < issued:
         problems["due_date"] = "Due date is before the invoice date"

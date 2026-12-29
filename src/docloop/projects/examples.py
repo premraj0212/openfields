@@ -7,7 +7,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from docloop.pipeline.extract import Extraction, FieldResult, is_measure
+from docloop.pipeline.extract import Extraction, assess, is_measure
 from docloop.pipeline.read import Document, Line
 from docloop.pipeline.trace import NUMBER, parse_number, trace
 from docloop.projects.fields import FieldDef
@@ -39,29 +39,41 @@ def as_printed(data: dict[str, Any], fields: list[FieldDef], lines: list[Line]) 
 
 
 WITHHELD = "Withheld: not found in this document"
+CURRENCIES = set(
+    "AED ARS AUD BGN BRL CAD CHF CLP CNY COP CZK DKK EGP EUR GBP HKD HUF IDR ILS INR ISK JPY KES "
+    "KRW MAD MXN MYR NGN NOK NZD PEN PHP PKR PLN QAR RON RSD SAR SEK SGD THB TND TRY TWD UAH USD "
+    "VND ZAR".split()
+)
 
 
-def withhold_untraced(result: Extraction, fields: list[FieldDef], document: Document) -> None:
+def withhold_untraced(result: Extraction, fields: list[FieldDef], document: Document) -> Extraction:
     """Blank every value that is not in the caller's own document.
 
     API callers may not see the documents used as examples, and a crafted file could ask the model
-    to repeat them. Very short text, such as a currency code, is allowed.
+    to repeat them. A currency is allowed because "$" is often all that is printed.
     """
+    hidden = set()
 
-    def clean(f: FieldDef, value: Any) -> tuple[Any, bool]:
+    def clean(f: FieldDef, value: Any, top: str, nested: bool = False) -> Any:
         if f.type == "list":
-            rows = [{c.name: clean(c, row.get(c.name)) for c in f.columns} for row in value or []]
-            found = any(hidden for row in rows for _, hidden in row.values())
-            return [{k: v for k, (v, _) in row.items()} for row in rows], found
-        harmless = value is None or f.type == "boolean" or (f.type == "text" and len(value) <= 3)
-        hidden = not harmless and not trace(value, f.type, document.lines)
-        return (None if hidden else value), hidden
+            return [
+                {c.name: clean(c, row.get(c.name), top, True) for c in f.columns} for row in value
+            ]
+        if value is None or f.type == "boolean":
+            return value
+        if f.name == "currency" and not nested and value in CURRENCIES:
+            return value
+        if trace(value, f.type, document.lines, exact=True):
+            return value
+        hidden.add(top)
+        return None
 
-    for f in fields:
-        value, hidden = clean(f, result.data[f.name])
-        if hidden:
-            result.data[f.name] = value
-            result.fields[f.name] = FieldResult(value=value, reasons=[WITHHELD])
+    data = {f.name: clean(f, result.data[f.name], f.name) for f in fields}
+    # Check again from the cleaned values, so no reason hints at what was withheld.
+    checked = assess(document, fields, data, result.error)
+    for name in hidden:
+        checked.fields[name].reasons = [WITHHELD]
+    return checked
 
 
 def _words(text: str) -> list[str]:

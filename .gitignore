@@ -9,3 +9,4 @@ node_modules/
 .env
 /data/
 /benchmarks/.cache/
+/src/docloop/static/

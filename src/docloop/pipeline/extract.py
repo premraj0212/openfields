@@ -76,7 +76,11 @@ def assess(
     results = {}
     for f in fields:
         value = data.get(f.name)
-        found = trace(value, f.type, document.lines)
+        if f.type == "list":  # show where the rows are, by their text columns
+            cells = [row.get(c.name) for row in value or [] for c in f.columns if c.type == "text"]
+            found = sorted({i for cell in cells for i in trace(cell, "text", document.lines)})
+        else:
+            found = trace(value, f.type, document.lines, f.name)
         reasons = check_field(value, f.type, f.required, found, document.lines)
         results[f.name] = FieldResult(value=value, lines=found, reasons=reasons)
     for name, reason in check_rules(data).items():

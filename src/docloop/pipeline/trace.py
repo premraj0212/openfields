@@ -12,10 +12,12 @@ from rapidfuzz import fuzz
 from docloop.pipeline.read import Line
 
 NUMBER = re.compile(r"\(?-?\s?\d[\d.,' ]*\)?")
+_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
 _DATE = re.compile(
     r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/. ]\d{1,2}[-/. ]\d{2,4}"
-    r"|\d{1,2}(?:st|nd|rd|th)?[ -]*[A-Za-z]{3,9}\.?,?[ -]*\d{2,4}"
-    r"|[A-Za-z]{3,9}\.? *\d{1,2}(?:st|nd|rd|th)?,? *\d{2,4}"
+    rf"|\d{{1,2}}(?:st|nd|rd|th)?[ -]*{_MONTH},?[ -]*\d{{2,4}}"
+    rf"|\b{_MONTH} *\d{{1,2}}(?:st|nd|rd|th)?,? *\d{{2,4}}",
+    re.IGNORECASE,
 )
 
 
@@ -70,8 +72,13 @@ def _plain(s: str) -> str:
     return " ".join(re.sub(r"[^\w]+", " ", s.casefold()).split())
 
 
-def trace(value: Any, kind: str, lines: list[Line]) -> list[int]:
-    """Indexes of the lines that contain the value, or an empty list."""
+def trace(
+    value: Any, kind: str, lines: list[Line], name: str = "", exact: bool = False
+) -> list[int]:
+    """Indexes of the lines that contain the value, or an empty list.
+
+    `name` is the field's name, used to pick between repeats. `exact` rules out near matches.
+    """
     if value is None or value == "" or kind in ("boolean", "list"):
         return []
     if kind == "number":
@@ -80,7 +87,7 @@ def trace(value: Any, kind: str, lines: list[Line]) -> list[int]:
             for i, line in enumerate(lines)
             if any(_same(parse_number(t), value) for t in NUMBER.findall(line.text))
         ]
-        return hits[-1:]  # amounts repeat; the last is usually the total being asked about
+        return [i for i in hits if _labelled(i, name, lines)][-1:] or hits[-1:]
     if kind == "date":
         return [i for i, line in enumerate(lines) if value in parse_dates(line.text)][:1]
     want = _plain(str(value))
@@ -92,13 +99,24 @@ def trace(value: Any, kind: str, lines: list[Line]) -> list[int]:
             return [i]
     for size in (2, 3, 4):
         for i in range(len(texts) - size + 1):
-            if want in " ".join(texts[i : i + size]):
+            if re.search(rf"\b{re.escape(want)}\b", " ".join(texts[i : i + size])):
                 return list(range(i, i + size))
-    if len(want) >= 5:
+    if len(want) >= 5 and not exact:
         best = max(range(len(texts)), key=lambda i: fuzz.ratio(want, texts[i]), default=None)
         if best is not None and fuzz.ratio(want, texts[best]) >= 88:
             return [best]
     return []
+
+
+def _labelled(i: int, name: str, lines: list[Line]) -> bool:
+    """Whether the field's name is printed on the same row as this line."""
+    here = lines[i]
+    height = here.box[3] - here.box[1]
+    row = [x for x in lines if x.page == here.page and abs(x.middle - here.middle) < 0.5 * height]
+    return (
+        bool(name)
+        and _plain(name.replace("_", " ")) in _plain(" ".join(x.text for x in row)).split()
+    )
 
 
 def _same(found: float | None, value: Any) -> bool:

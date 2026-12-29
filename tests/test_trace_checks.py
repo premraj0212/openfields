@@ -1,7 +1,7 @@
 import pytest
 
 from docloop.pipeline.checks import check_field, check_rules
-from docloop.pipeline.trace import parse_number, trace
+from docloop.pipeline.trace import parse_dates, parse_number, trace
 from tests.test_fields_prompt import line
 
 
@@ -62,3 +62,47 @@ def test_total_rule():
     assert check_rules({"subtotal": 100, "tax": 15, "total": 115}) == {}
     assert "total" in check_rules({"subtotal": 100, "tax": 15, "total": 151})
     assert check_rules({"subtotal": 100, "tax": None, "total": 151}) == {}
+
+
+def test_items_must_add_up_to_something():
+    items = [{"amount": 10}, {"amount": 5}]
+    assert check_rules({"line_items": items, "subtotal": 15, "total": 17}) == {}
+    assert check_rules({"line_items": items, "subtotal": None, "total": 15}) == {}
+    assert "total" in check_rules({"line_items": items, "subtotal": None, "total": 50})
+    assert check_rules({"line_items": [{"amount": None}], "total": 50}) == {}
+
+
+def test_repeated_amount_is_traced_to_its_own_label():
+    page = [
+        line("Subtotal", 0.1, 0.1),
+        line("9.00", 0.8, 0.1),
+        line("Total", 0.1, 0.2),
+        line("9.00", 0.8, 0.2),
+        line("Cash", 0.1, 0.3),
+        line("9.00", 0.8, 0.3),
+    ]
+    assert trace(9, "number", page, name="total") == [3]
+    assert trace(9, "number", page, name="subtotal") == [1]
+    assert trace(9, "number", page) == [5]
+
+
+def test_exact_tracing_accepts_no_near_misses():
+    page = [line("Account 12345678", 0.1, 0.1)]
+    assert trace("Account 12345679", "text", page) == [0]
+    assert trace("Account 12345679", "text", page, exact=True) == []
+    assert trace("ccount 1234", "text", page, exact=True) == []
+
+
+@pytest.mark.parametrize(
+    "text,want",
+    [
+        ("Due 2026-05-01", {"2026-05-01"}),
+        ("Date 03/04/2026", {"2026-03-04", "2026-04-03"}),
+        ("Apr 08, 2026", {"2026-04-08"}),
+        ("1st September 2026", {"2026-09-01"}),
+        ("17.09.2026", {"2026-09-17"}),
+        ("Order 12 of 2026", set()),
+    ],
+)
+def test_parse_dates(text, want):
+    assert parse_dates(text) == want
