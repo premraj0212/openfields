@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 RENDER_DPI = 200
 MIN_TEXT_CHARS = 20
 MIN_CONTRAST = 24  # out of 255; below this, people cannot see the text
+MIN_INK = 0.05  # share of a text box that must carry visible ink
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"}
 IMAGE_FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP")
 
@@ -79,12 +80,17 @@ def read_document(path: str | Path, ocr: OCREngine, max_pages: int = 10) -> Docu
 def render_page(path: str | Path, page: int, dpi: int = 130) -> Image.Image:
     """The page as people see it, for the review screen."""
     path = Path(path)
-    if path.suffix.lower() == ".pdf":
-        with pdfium.PdfDocument(path) as pdf:
-            return _render(pdf[page], dpi)
-    with Image.open(path, formats=IMAGE_FORMATS) as im:
-        im.seek(page)
-        return ImageOps.exif_transpose(im).convert("RGB")
+    if page < 0:
+        raise UnreadableDocument("No such page")
+    try:
+        if path.suffix.lower() == ".pdf":
+            with pdfium.PdfDocument(path) as pdf:
+                return _render(pdf[page], dpi)
+        with Image.open(path, formats=IMAGE_FORMATS) as im:
+            im.seek(page)
+            return ImageOps.exif_transpose(im).convert("RGB")
+    except (pdfium.PdfiumError, IndexError, EOFError, UnidentifiedImageError) as e:
+        raise UnreadableDocument("No such page") from e
 
 
 def _render(page: pdfium.PdfPage, dpi: int = RENDER_DPI) -> Image.Image:
@@ -116,7 +122,9 @@ def _embedded_lines(page: pdfium.PdfPage, index: int) -> list[Line]:
             continue  # empty, or outside the visible page
         box = tuple(min(1.0, max(0.0, v)) for v in box)
         found.append(Line(text=content, box=box, page=index))
-    ink = _visible_ink(page) if found else None
+    if not found or _stacked(found):
+        return []
+    ink = _visible_ink(page)
     return [line for line in found if _visible(ink, line.box)]
 
 
@@ -131,16 +139,35 @@ def _has_invisible_text(page: pdfium.PdfPage) -> bool:
 def _visible_ink(page: pdfium.PdfPage) -> Image.Image:
     """What the text adds to the picture. Hidden, covered or blank-on-blank text adds nothing."""
     shown = _render(page, 108).convert("L")
-    for obj in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_TEXT]):
-        pdfium_c.FPDFTextObj_SetTextRenderMode(obj.raw, pdfium_c.FPDF_TEXTRENDERMODE_INVISIBLE)
-    return ImageChops.difference(shown, _render(page, 108).convert("L"))
+    objects = list(page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_TEXT]))
+    modes = [pdfium_c.FPDFTextObj_GetTextRenderMode(o.raw) for o in objects]
+    try:
+        for o in objects:
+            pdfium_c.FPDFTextObj_SetTextRenderMode(o.raw, pdfium_c.FPDF_TEXTRENDERMODE_INVISIBLE)
+        return ImageChops.difference(shown, _render(page, 108).convert("L"))
+    finally:  # OCR may still need this page as it was
+        for o, mode in zip(objects, modes, strict=True):
+            pdfium_c.FPDFTextObj_SetTextRenderMode(o.raw, mode)
 
 
 def _visible(ink: Image.Image, box: tuple[float, float, float, float]) -> bool:
     w, h = ink.size
     x0, y0 = int(box[0] * w), int(box[1] * h)
     area = (x0, y0, max(x0 + 1, int(box[2] * w) + 1), max(y0 + 1, int(box[3] * h) + 1))
-    return ink.crop(area).getextrema()[1] >= MIN_CONTRAST
+    counts = ink.crop(area).histogram()
+    return sum(counts[MIN_CONTRAST:]) >= MIN_INK * sum(counts)
+
+
+def _stacked(lines: list[Line]) -> bool:
+    """Text printed over other text: the ink cannot show which of the two people see."""
+    for i, a in enumerate(lines):
+        for b in lines[i + 1 :]:
+            w = min(a.box[2], b.box[2]) - max(a.box[0], b.box[0])
+            h = min(a.box[3], b.box[3]) - max(a.box[1], b.box[1])
+            smaller = min((q[2] - q[0]) * (q[3] - q[1]) for q in (a.box, b.box))
+            if w > 0 and h > 0 and w * h > 0.5 * smaller:
+                return True
+    return False
 
 
 def _usable(lines: list[Line]) -> bool:

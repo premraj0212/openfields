@@ -128,3 +128,36 @@ def test_huge_pages_render_within_a_pixel_limit(tmp_path):
 def test_due_date_before_invoice_date_is_flagged():
     assert "due_date" in check_rules({"invoice_date": "2026-11-23", "due_date": "2026-11-09"})
     assert check_rules({"invoice_date": "2026-11-09", "due_date": "2026-11-23"}) == {}
+
+
+def test_short_text_is_still_on_the_page_when_ocr_runs(tmp_path):
+    class Looks(FakeOCR):
+        def read(self, image, page):
+            self.darkest = image.convert("L").getextrema()[0]
+            return super().read(image, page)
+
+    c = canvas.Canvas(str(tmp_path / "a.pdf"))
+    c.drawString(72, 720, "Total 5")
+    c.save()
+    ocr = Looks()
+    read_document(tmp_path / "a.pdf", ocr)
+    assert ocr.calls == 1 and ocr.darkest < 100
+
+
+def test_hidden_text_behind_visible_text_forces_ocr(tmp_path):
+    def draw(c):
+        c.setFillColorRGB(1, 1, 1)
+        c.drawString(72, 720, "Invoice number INV-9 from Evil Trading Limited")
+
+    ocr = FakeOCR()
+    assert words(read_document(make(tmp_path / "a.pdf", draw), ocr)) == "scanned words"
+
+
+def test_a_speck_of_ink_does_not_make_text_visible(tmp_path):
+    def draw(c):
+        c.drawString(72, 500, "Total 999999.00")
+        c.setFillColorRGB(1, 1, 1)
+        c.rect(74, 490, 200, 30, stroke=0, fill=1)  # leaves a sliver of the first letter
+
+    text = words(read_document(make(tmp_path / "a.pdf", draw), FakeOCR()))
+    assert "INV-1" in text and "999999" not in text
