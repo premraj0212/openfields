@@ -54,5 +54,7 @@ jobs:
       - name: Check that the container answers and asks for the password
         run: |
           docker run -d -p 8000:8000 -e DOCLOOP_PASSWORD=test-only docloop
-          curl --silent --fail --retry 20 --retry-delay 1 --retry-all-errors -u docloop:test-only localhost:8000/ | grep DocLoop
-          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/)" = 401
+          curl --silent --fail --retry 20 --retry-delay 1 --retry-all-errors localhost:8000/ | grep DocLoop
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/projects)" = 401
+          curl -s --fail -c jar -H 'X-DocLoop: 1' --json '{"password":"test-only"}' localhost:8000/api/session
+          curl -s --fail -b jar localhost:8000/api/projects
