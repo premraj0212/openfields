@@ -48,16 +48,34 @@ TEMPLATES: dict[str, list[FieldDef]] = {
     "receipt": [
         FieldDef(name="merchant", required=True, description="Shop or restaurant name"),
         FieldDef(name="date", type="date", description="Date of purchase"),
+        FieldDef(name="subtotal", type="number", description="Amount on the subtotal or net line"),
         FieldDef(
-            name="subtotal", type="number", description="Amount before tax and service charges"
+            name="tax",
+            type="number",
+            description="Tax amount, not the percentage. May be labelled VAT, GST, HST, PPN or PB1",
         ),
-        FieldDef(name="tax", type="number", description="Total tax amount, not the percentage"),
         FieldDef(
             name="total",
             type="number",
             required=True,
-            description="Final amount due, not cash paid or change",
+            description="Amount on the total line. The payment and change lines come after it",
         ),
-        _LINE_ITEMS,
+        FieldDef(
+            name="line_items",
+            type="list",
+            description="Every product bought, even if there is only one. Sizes, options and notes "
+            "printed under a product are part of it, not separate entries. Leave out totals, "
+            "discounts, tax and payments",
+            columns=[
+                FieldDef(name="description", description="Product name"),
+                FieldDef(name="quantity", type="number"),
+                FieldDef(name="unit_price", type="number", description="Price of one, if printed"),
+                FieldDef(
+                    name="amount",
+                    type="number",
+                    description="Price in the last column on the product's line, without multiplying",
+                ),
+            ],
+        ),
     ],
 }
