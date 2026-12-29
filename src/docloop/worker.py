@@ -13,7 +13,7 @@ from docloop.evaluate import summarise
 from docloop.pipeline.extract import Extraction, extract
 from docloop.pipeline.prompt import render_text
 from docloop.pipeline.read import Document, OCREngine, UnreadableDocument, read_document
-from docloop.projects.examples import Example, as_printed, choose
+from docloop.projects.examples import Example, as_printed, choose, withhold_examples
 from docloop.projects.fields import FieldDef
 
 log = logging.getLogger("docloop")
@@ -91,11 +91,15 @@ class Worker:
             result = self._extract(
                 document, fields, snap["model"], snap["examples"], snap["instruction"]
             )
+            withhold_examples(result, fields, document, snap["examples"])
             if snap["digest"] and engines.digest(snap["model"]) != snap["digest"]:
                 result.warnings.append("The model has changed since this version was published.")
             self.store.finish_job(job, result.model_dump())
-        except (UnreadableDocument, LLMError) as e:
-            self.store.finish_job(job, error=str(e))
+        except UnreadableDocument:
+            self.store.finish_job(job, error="This file could not be opened")
+        except LLMError as e:  # details such as server addresses are for the owner, not the caller
+            log.warning("Job %s: %s", job["id"], e)
+            self.store.finish_job(job, error="The model could not process this document")
         except Exception:
             log.exception("Job %s failed", job["id"])
             self.store.finish_job(job, error="Unexpected error. See the server log.")

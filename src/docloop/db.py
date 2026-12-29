@@ -53,7 +53,8 @@ CREATE TABLE IF NOT EXISTS evaluations (
 """
 
 
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 3  # a document that keeps crashing the server must not loop forever
+GAVE_UP = "Stopped after repeated crashes"
 
 
 class NotFound(LookupError):
@@ -212,13 +213,18 @@ class Store:
 
     def requeue_interrupted(self) -> None:
         with self.tx() as db:
-            for table in ("documents", "jobs"):  # one that keeps crashing us must not loop forever
+            db.execute(
+                "UPDATE documents SET status='failed', error=? WHERE status='processing'"
+                " AND attempts>=?",
+                (GAVE_UP, MAX_ATTEMPTS),
+            )
+            for table in ("documents", "jobs"):
                 db.execute(
-                    f"UPDATE {table} SET status='failed', error='Stopped after repeated crashes'"
-                    " WHERE status='processing' AND attempts>=?",
+                    f"UPDATE {table} SET status='queued' WHERE status='processing' AND attempts<?",
                     (MAX_ATTEMPTS,),
                 )
-                db.execute(f"UPDATE {table} SET status='queued' WHERE status='processing'")
+        for job in self.all("SELECT * FROM jobs WHERE status='processing'"):
+            self.finish_job(job, error=GAVE_UP)
 
     def take_next(self) -> dict[str, Any] | None:
         with self.tx() as db:

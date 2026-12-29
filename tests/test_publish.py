@@ -152,3 +152,55 @@ def test_password_protects_the_ui_but_not_keyed_calls(tmp_path, llm):  # noqa: F
     assert c.get("/api/projects", auth=("admin", "wrong")).status_code == 401
     assert c.get("/api/projects", auth=("admin", "hunter22")).status_code == 200
     assert c.get("/v1/jobs/x").json()["detail"] == "Invalid API key"
+
+
+def test_api_never_returns_values_that_only_exist_in_examples(client, tmp_path, llm):  # noqa: F811
+    slug = project(client)["slug"]
+    approve(client, slug, pdf(tmp_path / "a.pdf", 1), customer="Private Customer Ltd")
+    client.post(f"/api/projects/{slug}/versions")
+    key = client.post(f"/api/projects/{slug}/keys", json={"name": "x"}).json()["key"]
+    api = TestClient(
+        client.app, base_url="http://127.0.0.1:8000", headers={"Authorization": f"Bearer {key}"}
+    )
+    llm.reply = {
+        **llm.reply,
+        "customer": "Name: Private Customer Ltd",
+        "line_items": [{"description": "Private Customer Ltd", "amount": "1"}],
+    }
+    body = send(api, slug, pdf(tmp_path / "b.pdf", 1)).json()
+    assert "Private Customer" not in str(body)
+    assert body["review"]["customer"] == [
+        "Withheld: this came from an example, not from the document"
+    ]
+    assert body["data"]["vendor"] == "Acme Trading Limited"  # on the page, so fine to repeat
+
+
+def test_publishing_without_examples(client, tmp_path):  # noqa: F811
+    slug = project(client)["slug"]
+    approve(client, slug, pdf(tmp_path / "a.pdf", 1))
+    assert client.post(f"/api/projects/{slug}/versions").json()["examples"] == 1
+    assert (
+        client.post(f"/api/projects/{slug}/versions", json={"examples": False}).json()["examples"]
+        == 0
+    )
+
+
+def test_api_errors_do_not_reveal_the_setup(live, tmp_path, llm):  # noqa: F811
+    slug, api = live
+    llm.error = "Cannot reach Ollama at http://10.0.0.5:11434"
+    r = send(api, slug, pdf(tmp_path / "a.pdf", 1))
+    assert r.status_code == 422 and "10.0.0.5" not in r.text
+    assert "model" in r.json()["error"]
+
+
+def test_files_of_abandoned_jobs_are_deleted(live, client):  # noqa: F811
+    slug, _ = live
+    store = client.app.state.store
+    client.app.state.worker.stop()
+    p = store.project(slug)
+    job = store.add_job(p["id"], store.active_version(p["id"])["id"], "a.pdf", b"x")
+    for _ in range(3):
+        store.take_job()
+        store.requeue_interrupted()
+    assert store.job(job["id"], p["id"])["status"] == "failed"
+    assert not list(store.files.iterdir())

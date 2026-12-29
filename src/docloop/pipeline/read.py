@@ -15,7 +15,7 @@ RENDER_DPI = 200
 MIN_TEXT_CHARS = 20
 MIN_CONTRAST = 24  # out of 255; below this, people cannot see the text
 MAX_LINES = 1500  # more pieces of text than this on one page is not a normal document
-MAX_OVERLAP = 0.15
+MAX_OVERLAP = 0.1
 MIN_INK = 0.05  # share of a text box that must carry visible ink
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"}
 IMAGE_FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP")
@@ -171,8 +171,9 @@ def _stacked(lines: list[Line]) -> bool:
     area = (x1 - x0) * (y1 - y0)
     shared = np.clip(wide, 0, None) * np.clip(high, 0, None)
     np.fill_diagonal(shared, 0)
-    # Below this share, a neighbour's ink cannot lift hidden text over MIN_INK.
-    return bool((shared > MAX_OVERLAP * np.minimum.outer(area, area)).any())
+    # Letters cover under half of their box, so below this share all the neighbours together
+    # cannot lift hidden text over MIN_INK.
+    return bool((shared.sum(axis=1) > MAX_OVERLAP * area).any())
 
 
 def _usable(lines: list[Line]) -> bool:

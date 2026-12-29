@@ -74,6 +74,10 @@ class ProjectChange(BaseModel):
         return unique_names(v) if v else v
 
 
+class Publish(BaseModel):
+    examples: bool = True
+
+
 class NewKey(BaseModel):
     name: str = Field(min_length=1, max_length=100)
 
@@ -184,7 +188,7 @@ def create_app(
         return [_version(v) for v in store.versions(store.project(slug)["id"])]
 
     @app.post("/api/projects/{slug}/versions", status_code=201)
-    def publish(slug: str):
+    def publish(slug: str, body: Publish | None = None):
         project = store.project(slug)
         fields = [FieldDef(**f) for f in project["fields"]]
         snapshot = {
@@ -193,7 +197,9 @@ def create_app(
             "model": project["model"],
             "digest": engines.digest(project["model"]) if llm_factory is engines.connect else None,
             "max_pages": settings.max_pages,
-            "examples": example_pool(store, project["id"], fields),
+            "examples": example_pool(store, project["id"], fields)
+            if body is None or body.examples
+            else [],
         }
         return _version(store.add_version(project["id"], snapshot))
 
