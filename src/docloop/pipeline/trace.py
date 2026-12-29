@@ -98,5 +98,19 @@ def trace(value: Any, kind: str, lines: list[Line]) -> list[int]:
     return []
 
 
+def printed_amount(value: float, lines: list[Line]) -> float:
+    """Fix 60.000 read as 60: when only the thousands reading is on the page, use that."""
+    tokens = [t for line in lines for t in _NUMBER.findall(line.text)]
+    if value in {parse_number(t) for t in tokens}:
+        return value
+    for t in tokens:
+        printed = parse_number(t)
+        digits = re.sub(r"[^\d.,]", "", t).strip(".,")
+        if printed is not None and re.fullmatch(r"\d{1,3}[.,]\d{3}", digits):
+            if abs(float(digits.replace(",", ".")) - abs(value)) < 1e-9:
+                return printed
+    return value
+
+
 def _same(found: float | None, value: Any) -> bool:
     return found is not None and isinstance(value, int | float) and abs(found - value) < 0.005

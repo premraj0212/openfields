@@ -32,7 +32,9 @@ TEMPLATES: dict[str, list[FieldDef]] = {
             description="Date the invoice was issued",
         ),
         FieldDef(name="due_date", type="date", description="Date payment is due"),
-        FieldDef(name="currency", description="Three-letter code, for example USD, EUR or CAD"),
+        FieldDef(
+            name="currency", description="Three-letter code, never a symbol: € is EUR, £ is GBP"
+        ),
         FieldDef(name="subtotal", type="number", description="Amount before tax"),
         FieldDef(name="tax", type="number", description="Total tax amount, not the percentage"),
         FieldDef(

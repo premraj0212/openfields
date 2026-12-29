@@ -24,32 +24,34 @@ from docloop.projects.templates import TEMPLATES
 
 HERE = Path(__file__).parent
 CACHE = HERE / ".cache"
-CORD = (
-    "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/"
-    "test-00000-of-00001-9c204eb3f4e11791.parquet"
-)
+CORD = "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/"
+SPLITS = {  # file, rows to skip, invoice seed. Tune on dev; test is only for published numbers.
+    "dev": ("validation-00000-of-00001-cc3c5779fe22e8ca.parquet", 0, 11),
+    # The first 8 test receipts were looked at during development, so they are skipped.
+    "test": ("test-00000-of-00001-9c204eb3f4e11791.parquet", 8, 2026),
+}
 
 
-def invoices(count: int) -> list[tuple[Path, dict]]:
-    folder = CACHE / f"invoices-{count}"
+def invoices(count: int, split: str) -> list[tuple[Path, dict]]:
+    folder = CACHE / f"invoices-{split}-{count}"
     if not folder.exists():
-        generate(folder, count, seed=2026)
+        generate(folder, count, seed=SPLITS[split][2])
     return [(next(p for p in folder.glob(j.stem + ".*") if p != j), json.loads(j.read_text()))
             for j in sorted(folder.glob("*.json"))]
 
 
-def receipts(count: int) -> list[tuple[Path, dict]]:
-    file = CACHE / "cord-test.parquet"
+def receipts(count: int, split: str) -> list[tuple[Path, dict]]:
+    file = CACHE / f"cord-{split}.parquet"
     if not file.exists():
         CACHE.mkdir(exist_ok=True)
-        with httpx.stream("GET", CORD, follow_redirects=True, timeout=120) as r:
+        with httpx.stream("GET", CORD + SPLITS[split][0], follow_redirects=True, timeout=120) as r:
             r.raise_for_status()
             with file.open("wb") as f:
                 for chunk in r.iter_bytes():
                     f.write(chunk)
     out = []
-    for n, row in enumerate(pq.read_table(file).slice(0, count).to_pylist()):
-        path = CACHE / f"cord-{n:03d}.png"
+    for n, row in enumerate(pq.read_table(file).slice(SPLITS[split][1], count).to_pylist()):
+        path = CACHE / f"cord-{split}-{n:03d}.png"
         if not path.exists():
             path.write_bytes(row["image"]["bytes"])
         out.append((path, cord_truth(json.loads(row["ground_truth"])["gt_parse"])))
@@ -100,13 +102,13 @@ def matched_items(want: list[dict], got: list[dict]) -> int:
     return hits
 
 
-def score(model: str, name: str, docs: list[tuple[Path, dict]], ocr) -> dict:
+def score(model: str, name: str, split: str, docs: list[tuple[Path, dict]], ocr) -> dict:
     fields = TEMPLATES["invoice" if name == "invoices" else "receipt"]
     llm = Ollama(model)
     right, seen, hits, wanted, returned = {}, {}, 0, 0, 0
     seconds, failures, wrong, caught, errors = [], [], 0, 0, 0
     for i, (path, truth) in enumerate(docs):
-        cached = CACHE / "read" / f"{name}-{path.stem}.json"
+        cached = CACHE / "read" / f"{name}-{split}-{path.stem}.json"
         started = time.perf_counter()
         if cached.exists():
             saved = json.loads(cached.read_text())
@@ -120,6 +122,8 @@ def score(model: str, name: str, docs: list[tuple[Path, dict]], ocr) -> dict:
         try:
             result = extract(document, fields, llm)
         except LLMError as e:
+            if i == 0:
+                raise SystemExit(f"{model} cannot run, so nothing was scored: {e}") from e
             errors += 1
             failures.append({"file": path.name, "error": str(e)})
             for k in truth:
@@ -146,7 +150,7 @@ def score(model: str, name: str, docs: list[tuple[Path, dict]], ocr) -> dict:
         if h < len(truth["line_items"]):
             failures.append({"file": path.name, "field": "line_items", "want": truth["line_items"], "got": got})
     return {
-        "model": model, "dataset": name, "documents": len(docs),
+        "model": model, "dataset": name, "split": split, "documents": len(docs),
         "field_accuracy": round(sum(right.values()) / sum(seen.values()), 4),
         "fields": {k: f"{right.get(k, 0)}/{n}" for k, n in seen.items()},
         "line_item_f1": round(2 * hits / (wanted + returned), 4) if wanted + returned else None,
@@ -161,13 +165,14 @@ if __name__ == "__main__":
     p.add_argument("models", nargs="+")
     p.add_argument("--count", type=int, default=40)
     p.add_argument("--set", choices=["invoices", "receipts"], action="append")
+    p.add_argument("--split", choices=list(SPLITS), default="dev")
     a = p.parse_args()
     ocr = RapidOCREngine()
     (HERE / "results").mkdir(exist_ok=True)
     for model in a.models:
         for name in a.set or ["invoices", "receipts"]:
-            r = score(model, name, (invoices if name == "invoices" else receipts)(a.count), ocr)
+            r = score(model, name, a.split, (invoices if name == "invoices" else receipts)(a.count, a.split), ocr)
             r["machine"] = f"{platform.system()} {platform.machine()}"
-            out = HERE / "results" / f"{model.replace(':', '-').replace('/', '-')}-{name}.json"
+            out = (HERE / "results" if a.split == "test" else CACHE) / f"{model.replace(':', '-').replace('/', '-')}-{name}.json"
             out.write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n")
             print(json.dumps({k: v for k, v in r.items() if k != "failures"}), flush=True)

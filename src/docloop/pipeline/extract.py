@@ -11,7 +11,7 @@ from docloop.engines.llm.base import LLM
 from docloop.pipeline.checks import check_field, check_rules
 from docloop.pipeline.prompt import build_messages, render_text
 from docloop.pipeline.read import Document
-from docloop.pipeline.trace import parse_number, trace
+from docloop.pipeline.trace import parse_number, printed_amount, trace
 from docloop.projects.fields import FieldDef, empty_values, json_schema
 
 
@@ -51,7 +51,7 @@ def extract(
         for _ in range(2):
             reply = llm.complete(messages, schema)
             try:
-                data = parse_reply(reply, fields)
+                data = _use_printed_amounts(parse_reply(reply, fields), fields, document)
                 break
             except BadReply as e:
                 error = f"The model did not return usable JSON: {e}"
@@ -81,6 +81,24 @@ def assess(
     for name, reason in check_rules(data).items():
         results[name].reasons.append(reason)
     return Extraction(data=data, fields=results, warnings=document.warnings, error=error)
+
+
+# Three decimals are normal here ("1.500 kg"), so do not read them as thousands.
+_MEASURES = ("quantity", "qty", "weight", "hours", "rate", "percent")
+
+
+def _use_printed_amounts(
+    data: dict[str, Any], fields: list[FieldDef], document: Document
+) -> dict[str, Any]:
+    out = dict(data)
+    for f in fields:
+        value = data[f.name]
+        if f.type == "list":
+            out[f.name] = [_use_printed_amounts(row, f.columns, document) for row in value]
+        elif f.type == "number" and value is not None and not any(m in f.name for m in _MEASURES):
+            number = printed_amount(value, document.lines)
+            out[f.name] = int(number) if number == int(number) else number
+    return out
 
 
 def parse_reply(reply: str, fields: list[FieldDef]) -> dict[str, Any]:

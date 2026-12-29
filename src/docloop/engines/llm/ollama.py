@@ -14,7 +14,7 @@ class Ollama:
         self, model: str, url: str = DEFAULT_URL, context: int = 16384, timeout: float = 300
     ):
         self.model, self.url, self.context = model, url.rstrip("/"), context
-        self._http = httpx.Client(timeout=httpx.Timeout(timeout, connect=5))
+        self._http = httpx.Client(trust_env=False, timeout=httpx.Timeout(timeout, connect=5))
         self.last_usage: dict[str, int] = {}
 
     def complete(self, messages: list[dict[str, str]], schema: dict[str, Any]) -> str:
