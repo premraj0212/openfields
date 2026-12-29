@@ -51,8 +51,8 @@
   .cell:focus { @apply border-link bg-ground outline-none; }
   .panel { @apply bg-panel border border-line rounded-lg; }
   .table { @apply w-full; }
-  .table th { @apply text-left font-medium text-soft px-4 py-2.5 border-b border-line whitespace-nowrap; }
-  .table td { @apply px-4 py-3 border-b border-line/60; }
+  .table th { @apply text-left font-medium text-soft px-3 py-2.5 border-b border-line whitespace-nowrap; }
+  .table td { @apply px-3 py-3 border-b border-line/60; }
   .table tbody tr:last-child td { @apply border-b-0; }
   .pill { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap; }
   .chip { @apply inline-block rounded px-2 py-0.5 text-sm font-semibold; background: var(--field); color: #10182b; }
