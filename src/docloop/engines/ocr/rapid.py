@@ -23,7 +23,8 @@ class RapidOCREngine:
 
                 self._engine = RapidOCR()
                 logging.getLogger("RapidOCR").setLevel(logging.WARNING)
-            result = self._engine(np.asarray(image)[:, :, ::-1])  # expects BGR
+            # The orientation step turns short numbers upside down ("8,000" becomes "0008").
+            result = self._engine(np.asarray(image)[:, :, ::-1], use_cls=False)  # expects BGR
         if result.boxes is None:
             return []
         w, h = image.size

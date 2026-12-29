@@ -11,7 +11,7 @@ from docloop.engines.llm.base import LLM
 from docloop.pipeline.checks import check_field, check_rules
 from docloop.pipeline.prompt import build_messages, render_text
 from docloop.pipeline.read import Document
-from docloop.pipeline.trace import parse_number, printed_amount, trace
+from docloop.pipeline.trace import is_iso_date, parse_dates, parse_number, trace
 from docloop.projects.fields import FieldDef, empty_values, json_schema
 
 
@@ -47,11 +47,11 @@ def extract(
         error = "No text was found in this document."
     else:
         messages = build_messages(fields, render_text(document.lines), examples)
-        schema = json_schema(fields)
+        schema = json_schema(fields, printed=True)
         for _ in range(2):
             reply = llm.complete(messages, schema)
             try:
-                data = _use_printed_amounts(parse_reply(reply, fields), fields, document)
+                data = parse_reply(reply, fields)
                 break
             except BadReply as e:
                 error = f"The model did not return usable JSON: {e}"
@@ -83,22 +83,9 @@ def assess(
     return Extraction(data=data, fields=results, warnings=document.warnings, error=error)
 
 
-# Three decimals are normal here ("1.500 kg"), so do not read them as thousands.
-_MEASURES = ("quantity", "qty", "weight", "hours", "rate", "percent")
-
-
-def _use_printed_amounts(
-    data: dict[str, Any], fields: list[FieldDef], document: Document
-) -> dict[str, Any]:
-    out = dict(data)
-    for f in fields:
-        value = data[f.name]
-        if f.type == "list":
-            out[f.name] = [_use_printed_amounts(row, f.columns, document) for row in value]
-        elif f.type == "number" and value is not None and not any(m in f.name for m in _MEASURES):
-            number = printed_amount(value, document.lines)
-            out[f.name] = int(number) if number == int(number) else number
-    return out
+def is_measure(f: FieldDef) -> bool:
+    """Fields where three decimals are normal ("1.500 kg"), so they are not thousands."""
+    return any(m in f.name for m in ("quantity", "qty", "weight", "hours", "rate", "percent"))
 
 
 def parse_reply(reply: str, fields: list[FieldDef]) -> dict[str, Any]:
@@ -125,13 +112,17 @@ def coerce(raw: dict[str, Any], fields: list[FieldDef]) -> dict[str, Any]:
             out[f.name] = None
         elif f.type == "number":
             number = (
-                v if isinstance(v, int | float) and not isinstance(v, bool) else parse_number(v)
+                v
+                if isinstance(v, int | float) and not isinstance(v, bool)
+                else parse_number(v, measure=is_measure(f))
             )
             out[f.name] = int(number) if number is not None and number == int(number) else number
         elif f.type == "boolean":
             out[f.name] = (
                 v if isinstance(v, bool) else str(v).strip().lower() in ("true", "yes", "1")
             )
+        elif f.type == "date" and not is_iso_date(v) and len(found := parse_dates(str(v))) == 1:
+            out[f.name] = found.pop()  # only when the printed date has a single reading
         else:
             out[f.name] = str(v).strip()
     return out

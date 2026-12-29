@@ -38,11 +38,15 @@ def unique_names(fields: list[FieldDef]) -> list[FieldDef]:
     return fields
 
 
-def json_schema(fields: list[FieldDef]) -> dict[str, Any]:
+def json_schema(fields: list[FieldDef], printed: bool = False) -> dict[str, Any]:
+    """Schema of the result. With `printed`, numbers are strings: small models that must write a
+    bare JSON number return null for "45,500", so they copy it and `parse_number` reads it."""
+
     def one(f: FieldDef) -> dict[str, Any]:
         if f.type == "list":
-            return {"type": "array", "items": json_schema(f.columns)}
-        return {"type": [_JSON_TYPES[f.type], "null"]}
+            return {"type": "array", "items": json_schema(f.columns, printed)}
+        kind = "string" if printed and f.type == "number" else _JSON_TYPES[f.type]
+        return {"type": [kind, "null"]}
 
     return {
         "type": "object",

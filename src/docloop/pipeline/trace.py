@@ -19,8 +19,9 @@ _DATE = re.compile(
 )
 
 
-def parse_number(raw: str) -> float | None:
-    """Read a printed number. A lone separator before exactly three digits means thousands."""
+def parse_number(raw: str, measure: bool = False) -> float | None:
+    """Read a printed number. A lone separator before exactly three digits means thousands,
+    except in a measure such as a weight, where a dot is a decimal point."""
     found = _NUMBER.search(str(raw))
     if not found:
         return None
@@ -35,6 +36,8 @@ def parse_number(raw: str) -> float | None:
         both = "." in s and "," in s
         repeated = s.count(s[last]) > 1
         thousands = len(tail) == 3 and not both and whole.lstrip("0") != ""
+        if measure and s[last] == "." and not repeated:
+            thousands = False
         s = whole + tail if thousands or repeated else f"{whole or 0}.{tail}"
     return -float(s) if negative else float(s)
 
@@ -96,20 +99,6 @@ def trace(value: Any, kind: str, lines: list[Line]) -> list[int]:
         if best is not None and fuzz.ratio(want, texts[best]) >= 88:
             return [best]
     return []
-
-
-def printed_amount(value: float, lines: list[Line]) -> float:
-    """Fix 60.000 read as 60: when only the thousands reading is on the page, use that."""
-    tokens = [t for line in lines for t in _NUMBER.findall(line.text)]
-    if value in {parse_number(t) for t in tokens}:
-        return value
-    for t in tokens:
-        printed = parse_number(t)
-        digits = re.sub(r"[^\d.,]", "", t).strip(".,")
-        if printed is not None and re.fullmatch(r"\d{1,3}[.,]\d{3}", digits):
-            if abs(float(digits.replace(",", ".")) - abs(value)) < 1e-9:
-                return printed
-    return value
 
 
 def _same(found: float | None, value: Any) -> bool:

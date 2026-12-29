@@ -53,3 +53,9 @@ def test_examples_become_turns_between_instruction_and_document():
     assert [x["role"] for x in m] == ["system", "user", "assistant", "user"]
     assert "Seller name" in m[0]["content"]
     assert m[-1]["content"] == "DOC"
+
+
+def test_prompt_and_reply_schema_agree_that_numbers_are_strings():
+    system = build_messages(FIELDS, "DOC")[0]["content"]
+    assert "total (string" in system and "(number)" not in system
+    assert json_schema(FIELDS, printed=True)["properties"]["total"]["type"] == ["string", "null"]

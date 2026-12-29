@@ -7,7 +7,7 @@ from typing import Protocol
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageChops, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
 RENDER_DPI = 200
@@ -97,8 +97,7 @@ def _embedded_lines(page: pdfium.PdfPage, index: int) -> list[Line]:
     if width <= 0 or height <= 0:
         return []
     text = page.get_textpage()
-    picture = page.render(scale=1.5).to_pil().convert("L")
-    lines = []
+    found = []
     for i in range(text.count_rects()):
         x0, y0, x1, y1 = text.get_rect(i)
         content = " ".join(text.get_text_bounded(x0, y0, x1, y1).split())
@@ -111,9 +110,9 @@ def _embedded_lines(page: pdfium.PdfPage, index: int) -> list[Line]:
         if not content or min(box) < -0.01 or max(box) > 1.01:
             continue  # empty, or outside the visible page
         box = tuple(min(1.0, max(0.0, v)) for v in box)
-        if _visible(picture, box):
-            lines.append(Line(text=content, box=box, page=index))
-    return lines
+        found.append(Line(text=content, box=box, page=index))
+    ink = _visible_ink(page) if found else None
+    return [line for line in found if _visible(ink, line.box)]
 
 
 def _has_invisible_text(page: pdfium.PdfPage) -> bool:
@@ -124,12 +123,19 @@ def _has_invisible_text(page: pdfium.PdfPage) -> bool:
     )
 
 
-def _visible(picture: Image.Image, box: tuple[float, float, float, float]) -> bool:
-    w, h = picture.size
+def _visible_ink(page: pdfium.PdfPage) -> Image.Image:
+    """What the text adds to the picture. Hidden, covered or blank-on-blank text adds nothing."""
+    shown = _render(page, 108).convert("L")
+    for obj in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_TEXT]):
+        pdfium_c.FPDFTextObj_SetTextRenderMode(obj.raw, pdfium_c.FPDF_TEXTRENDERMODE_INVISIBLE)
+    return ImageChops.difference(shown, _render(page, 108).convert("L"))
+
+
+def _visible(ink: Image.Image, box: tuple[float, float, float, float]) -> bool:
+    w, h = ink.size
     x0, y0 = int(box[0] * w), int(box[1] * h)
     area = (x0, y0, max(x0 + 1, int(box[2] * w) + 1), max(y0 + 1, int(box[3] * h) + 1))
-    darkest, lightest = picture.crop(area).getextrema()
-    return lightest - darkest >= MIN_CONTRAST
+    return ink.crop(area).getextrema()[1] >= MIN_CONTRAST
 
 
 def _usable(lines: list[Line]) -> bool:

@@ -8,8 +8,8 @@ from reportlab.pdfgen import canvas
 
 from docloop.engines.llm.ollama import Ollama
 from docloop.pipeline.checks import check_rules
-from docloop.pipeline.extract import extract
-from docloop.pipeline.read import Document, UnreadableDocument, read_document
+from docloop.pipeline.extract import coerce, extract
+from docloop.pipeline.read import Document, UnreadableDocument, read_document, render_page
 from docloop.projects.fields import FieldDef
 from tests.test_fields_prompt import line
 from tests.test_read_extract import FakeLLM, FakeOCR
@@ -72,37 +72,57 @@ def test_local_model_traffic_ignores_proxies(monkeypatch):
     assert not Ollama("m")._http._mounts
 
 
-def test_page_settles_thousands_separators():
-    fields = [
-        FieldDef(name="total", type="number"),
-        FieldDef(
-            name="line_items",
-            type="list",
-            columns=[
-                FieldDef(name="quantity", type="number"),
-                FieldDef(name="amount", type="number"),
-            ],
-        ),
-    ]
+NUMBERS = [
+    FieldDef(name="total", type="number"),
+    FieldDef(
+        name="line_items",
+        type="list",
+        columns=[FieldDef(name="quantity", type="number"), FieldDef(name="amount", type="number")],
+    ),
+]
+
+
+def test_code_not_the_model_reads_printed_numbers():
     doc = Document(
         lines=[line("1.500 kg Tea 60.000", 0.1, 0.1), line("Total 60.000", 0.1, 0.2)],
         pages_read=1,
         pages_total=1,
     )
-    reply = '{"total": 60, "line_items": [{"quantity": 1.5, "amount": 60.0}]}'
-    r = extract(doc, fields, FakeLLM(reply))
+    reply = '{"total": "60.000", "line_items": [{"quantity": "1.500", "amount": "60.000"}]}'
+    r = extract(doc, NUMBERS, FakeLLM(reply))
     assert r.data == {"total": 60000, "line_items": [{"quantity": 1.5, "amount": 60000}]}
     assert not r.needs_review
 
 
-def test_real_small_amounts_are_left_alone():
-    fields = [FieldDef(name="total", type="number")]
-    doc = Document(
-        lines=[line("Tea 60.000", 0.1, 0.1), line("Total 60", 0.1, 0.2)],
-        pages_read=1,
-        pages_total=1,
-    )
-    assert extract(doc, fields, FakeLLM('{"total": 60}')).data["total"] == 60
+def test_a_changed_amount_is_flagged_not_rewritten():
+    doc = Document(lines=[line("Total 60.000", 0.1, 0.2)], pages_read=1, pages_total=1)
+    r = extract(doc, NUMBERS, FakeLLM('{"total": "60", "line_items": []}'))
+    assert r.data["total"] == 60 and r.fields["total"].reasons == ["Not found on the page"]
+
+
+def test_unambiguous_printed_dates_are_converted():
+    assert coerce({"d": "19.05.2026"}, [FieldDef(name="d", type="date")]) == {"d": "2026-05-19"}
+    assert coerce({"d": "03/04/2026"}, [FieldDef(name="d", type="date")]) == {"d": "03/04/2026"}
+
+
+def test_covered_text_is_dropped(tmp_path):
+    def draw(c):
+        c.drawString(72, 500, "Total 999999.00")
+        for i in range(40):  # a patterned patch over the text, so contrast alone would not catch it
+            c.setFillGray(i % 2)
+            c.rect(60 + i * 5, 490, 5, 30, stroke=0, fill=1)
+
+    text = words(read_document(make(tmp_path / "a.pdf", draw), FakeOCR()))
+    assert "INV-1" in text and "999999" not in text
+
+
+def test_huge_pages_render_within_a_pixel_limit(tmp_path):
+    c = canvas.Canvas(str(tmp_path / "a.pdf"), pagesize=(14000, 14000))
+    c.setFont("Helvetica", 300)
+    c.drawString(72, 7200, VISIBLE)
+    c.save()
+    assert max(render_page(tmp_path / "a.pdf", 0).size) <= 5000
+    assert "INV-1" in words(read_document(tmp_path / "a.pdf", FakeOCR()))
 
 
 def test_due_date_before_invoice_date_is_flagged():

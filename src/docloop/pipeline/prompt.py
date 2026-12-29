@@ -15,8 +15,7 @@ INSTRUCTION = """Extract the fields below from the document text and return JSON
 Rules:
 - Use only what the document says. If a value is not there, return null.
 - Dates: YYYY-MM-DD.
-- Numbers: plain digits with a dot for decimals, no currency signs or thousands separators.
-- Copy text as printed.
+- Copy numbers and text exactly as printed, for example "1,250.00".
 
 Fields:
 """
@@ -39,8 +38,21 @@ def dump_answer(answer: dict[str, Any]) -> str:
     return json.dumps(answer, ensure_ascii=False)
 
 
+# These must agree with the reply schema. If the prompt says "number" but the schema only accepts
+# a string, the constrained model cannot write what it wants to and falls back to null.
+_KINDS = {
+    "text": "string",
+    "number": "string, amount as printed",
+    "date": "string, YYYY-MM-DD",
+    "boolean": "true or false",
+    "list": "array of objects",
+}
+
+
 def _describe(f: FieldDef, indent: str = "") -> str:
-    head = f"{indent}- {f.name} ({f.type})" + (f": {f.description}" if f.description else "")
+    head = f"{indent}- {f.name} ({_KINDS[f.type]})" + (
+        f": {f.description}" if f.description else ""
+    )
     return "\n".join([head, *(_describe(c, indent + "  ") for c in f.columns)])
 
 
