@@ -154,7 +154,7 @@ def test_password_protects_the_ui_but_not_keyed_calls(tmp_path, llm):  # noqa: F
     assert c.get("/v1/jobs/x").json()["detail"] == "Invalid API key"
 
 
-def test_api_never_returns_values_that_only_exist_in_examples(client, tmp_path, llm):  # noqa: F811
+def test_api_with_examples_returns_only_what_is_in_the_callers_document(client, tmp_path, llm):  # noqa: F811
     slug = project(client)["slug"]
     approve(
         client,
@@ -178,9 +178,7 @@ def test_api_never_returns_values_that_only_exist_in_examples(client, tmp_path, 
     }
     body = send(api, slug, pdf(tmp_path / "b.pdf", 1)).json()
     assert not any(x in str(body) for x in ("Private Customer", "4321", "2031"))
-    assert body["review"]["customer"] == [
-        "Withheld: this came from an example, not from the document"
-    ]
+    assert body["review"]["customer"] == ["Withheld: not found in this document"]
     assert body["data"]["vendor"] == "Acme Trading Limited"  # on the page, so fine to repeat
 
 

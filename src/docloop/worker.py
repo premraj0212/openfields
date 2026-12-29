@@ -13,7 +13,7 @@ from docloop.evaluate import summarise
 from docloop.pipeline.extract import Extraction, extract
 from docloop.pipeline.prompt import render_text
 from docloop.pipeline.read import Document, OCREngine, UnreadableDocument, read_document
-from docloop.projects.examples import Example, as_printed, choose, withhold_examples
+from docloop.projects.examples import Example, as_printed, choose, withhold_untraced
 from docloop.projects.fields import FieldDef
 
 log = logging.getLogger("docloop")
@@ -91,7 +91,8 @@ class Worker:
             result = self._extract(
                 document, fields, snap["model"], snap["examples"], snap["instruction"]
             )
-            withhold_examples(result, fields, document, snap["examples"])
+            if snap["examples"]:
+                withhold_untraced(result, fields, document)
             if snap["digest"] and engines.digest(snap["model"]) != snap["digest"]:
                 result.warnings.append("The model has changed since this version was published.")
             self.store.finish_job(job, result.model_dump())
