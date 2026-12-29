@@ -59,13 +59,11 @@ def _describe(f: FieldDef, indent: str = "") -> str:
 def rows(lines: list[Line]) -> list[list[Line]]:
     """Group lines that sit on the same printed row, top to bottom, left to right."""
     result: list[list[Line]] = []
-    for line in sorted(lines, key=lambda x: (x.page, (x.box[1] + x.box[3]) / 2)):
-        middle = (line.box[1] + line.box[3]) / 2
-        if result and result[-1][0].page == line.page:
-            first = result[-1][0]
-            centre = (first.box[1] + first.box[3]) / 2
-            height = min(first.box[3] - first.box[1], line.box[3] - line.box[1])
-            if abs(middle - centre) < 0.5 * height:
+    for line in sorted(lines, key=lambda x: (x.page, x.middle)):
+        if result and result[-1][-1].page == line.page:
+            last = result[-1][-1]
+            height = min(last.box[3] - last.box[1], line.box[3] - line.box[1])
+            if line.middle - result[-1][0].middle < 0.6 * height:
                 result[-1].append(line)
                 continue
         result.append([line])

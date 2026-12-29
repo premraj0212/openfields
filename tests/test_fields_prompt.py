@@ -59,3 +59,25 @@ def test_prompt_and_reply_schema_agree_that_numbers_are_strings():
     system = build_messages(FIELDS, "DOC")[0]["content"]
     assert "total (string" in system and "(number)" not in system
     assert json_schema(FIELDS, printed=True)["properties"]["total"]["type"] == ["string", "null"]
+
+
+def test_tilted_scan_keeps_rows_together():
+    """At 1.2 degrees, text on the right sits a full row lower than text on the left."""
+    from docloop.engines.ocr.rapid import to_lines
+
+    slope, boxes, texts = 0.021, [], []
+    for r in range(6):
+        for x, w, t in ((100, 300, f"item{r}"), (900, 80, f"qty{r}"), (1400, 200, f"amount{r}")):
+            y = 200 + r * 32
+            boxes.append(
+                [
+                    [x, y + x * slope],
+                    [x + w, y + (x + w) * slope],
+                    [x + w, y + 22 + (x + w) * slope],
+                    [x, y + 22 + x * slope],
+                ]
+            )
+            texts.append(t)
+    lines = to_lines(boxes, texts, [0.99] * len(texts), (1700, 2200), page=0)
+    got = [row.split() for row in render_text(lines).splitlines()]
+    assert got == [[f"item{r}", f"qty{r}", f"amount{r}"] for r in range(6)]

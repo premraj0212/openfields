@@ -28,6 +28,11 @@ class Line(BaseModel):
     ]  # x0, y0, x1, y1 as fractions of the page, top-left origin
     page: int
     confidence: float = 1.0
+    row: float | None = None  # vertical centre after removing scan tilt, when known
+
+    @property
+    def middle(self) -> float:
+        return self.row if self.row is not None else (self.box[1] + self.box[3]) / 2
 
 
 class Document(BaseModel):
